@@ -6,7 +6,7 @@
 
 backend:
   name: github
-  repo: MaverickPoly/altair      # ← change to your repo ("user/name") once it exists
+  repo: MaverickPoly/MaverickPoly.github.io
   branch: main
   commit_messages:
     create: 'admin: add {{collection}} “{{slug}}”'
@@ -15,8 +15,8 @@ backend:
     uploadMedia: 'admin: upload “{{path}}”'
     deleteMedia: 'admin: delete “{{path}}”'
 
-site_url: https://altair.example.com
-display_url: https://altair.example.com
+site_url: https://maverickpoly.github.io
+display_url: https://maverickpoly.github.io
 
 media_folder: public/uploads
 public_folder: /uploads

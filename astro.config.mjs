@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 
 // Change `site` to your real domain once you have one.
 export default defineConfig({
-  site: 'https://altair.example.com',
+  site: 'https://maverickpoly.github.io',
   integrations: [mdx(), sitemap()],
   image: { service: passthroughImageService() },
   prefetch: { prefetchAll: true },

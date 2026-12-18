@@ -14,7 +14,7 @@ export const site = {
   location: 'Tashkent, Uzbekistan',
   email: 'axmadjon2808@gmail.com',
   avatar: '/avatar.jpg',
-  url: 'https://altair.example.com',
+  url: 'https://maverickpoly.github.io',
   description: 'Axmadjon Axmedov (Maverick) writes here about code, math, physics, chess, books, games and everyday life.',
 
   // "Currently reading / building / …" now lives in src/content/pages/now.md (editable in /admin)
