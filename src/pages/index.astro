@@ -71,15 +71,15 @@ const chanPages: Record<string, string> = { daily: '/daily', photos: '/photos', 
         <a href="/books" class="card tile t-read reveal" style="--d:.06s">
           <span class="tlabel"><Icon name="book" size={14} /> Reading</span>
           <div class="read-row">
-            <div class="mini-book"><BookCover title={reading.title} author={reading.author} color={reading.color} cover={reading.cover} size="sm" /></div>
-            <div><b>{reading.title}</b><span class="faint small">{reading.author}</span></div>
+            <div class="mini-book"><BookCover title={reading?.title ?? (now.reading || 'Nothing yet')} author={reading?.author ?? ''} color={reading?.color} cover={reading?.cover} size="sm" /></div>
+            <div><b>{reading?.title ?? (now.reading || 'Nothing yet')}</b>{reading && <span class="faint small">{reading.author}</span>}</div>
           </div>
         </a>
 
-        <a href={`/projects/${building.id}`} class="card tile t-build reveal" style="--d:.12s">
+        <a href={building ? `/projects/${building.id}` : '/now'} class="card tile t-build reveal" style="--d:.12s">
           <span class="tlabel"><Icon name="code" size={14} /> Building</span>
-          <b class="big display">{building.title}</b>
-          <span class="faint small">{building.summary}</span>
+          <b class="big display">{building?.title ?? (now.building || 'Something new')}</b>
+          {building && <span class="faint small">{building.summary}</span>}
         </a>
 
         <a href="/play" class="card tile t-play reveal" style="--d:.18s">
@@ -113,6 +113,7 @@ const chanPages: Record<string, string> = { daily: '/daily', photos: '/photos', 
   </section>
 
   <!-- ── Writing ────────────────────────────────────────────── -->
+  {latestWriting.length > 0 && (
   <section class="section writing">
     <div class="wrap">
       <div class="section-head reveal">
@@ -133,17 +134,19 @@ const chanPages: Record<string, string> = { daily: '/daily', photos: '/photos', 
       </ol>
     </div>
   </section>
+  )}
 
   <!-- ── Projects ───────────────────────────────────────────── -->
+  {(featured.length > 0 || dev.length > 0) && (
   <section class="section">
     <div class="wrap">
       <div class="section-head reveal">
         <div><span class="kicker">Selected work</span><h2>Things I’ve <em class="grad">built</em></h2></div>
         <a href="/projects" class="link-arrow">All projects <Icon name="arrow" size={14} /></a>
       </div>
-      <div class="proj-grid">
+      {featured.length > 0 && <div class="proj-grid">
         {featured.map((p, i) => <div class="reveal" style={`--d:${i * 0.08}s`}><ProjectCard p={p} big={i === 0} /></div>)}
-      </div>
+      </div>}
       {dev[0] && (
         <a href="/projects" class="lab reveal">
           <span class="live"><i></i> From {channels.dev.title}</span>
@@ -153,8 +156,10 @@ const chanPages: Record<string, string> = { daily: '/daily', photos: '/photos', 
       )}
     </div>
   </section>
+  )}
 
   <!-- ── Bookshelf ──────────────────────────────────────────── -->
+  {shelf.length > 0 && (
   <section class="section shelf-sec">
     <div class="wrap">
       <div class="section-head reveal">
@@ -171,6 +176,7 @@ const chanPages: Record<string, string> = { daily: '/daily', photos: '/photos', 
       <div class="plank" aria-hidden="true"></div>
     </div>
   </section>
+  )}
 
   <!-- ── Photos marquee ─────────────────────────────────────── -->
   {pics.length > 0 && (
