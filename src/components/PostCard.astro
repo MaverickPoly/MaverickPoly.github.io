@@ -1,0 +1,43 @@
+---
+import type { TgPost } from '../lib/content';
+import { fmtDate } from '../lib/content';
+import Icon from './Icon.astro';
+interface Props { post: TgPost; href?: string; label?: string; clamp?: boolean }
+const { post, href, label, clamp = false } = Astro.props;
+---
+<article class="card post">
+  <header>
+    <span class="dot" aria-hidden="true"></span>
+    {label && <span class="lbl">{label}</span>}
+    <time datetime={post.date.toISOString()}>{fmtDate(post.date)}</time>
+    {post.views && <span class="views"><Icon name="eye" size={13} /> {post.views}</span>}
+  </header>
+  {post.photos.length > 0 && (
+    <div class:list={['pics', { many: post.photos.length > 1 }]}>
+      {post.photos.slice(0, 4).map((p) => <img src={p} alt="" loading="lazy" />)}
+    </div>
+  )}
+  <div class:list={['post-body', { clamp }]} set:html={post.html} />
+  <footer>
+    {href && <a href={href} class="link-arrow stretched">Read <Icon name="arrow" size={14} /></a>}
+    {post.link && <a href={post.link} target="_blank" rel="noopener" class="tg"><Icon name="telegram" size={13} /> Open in Telegram</a>}
+  </footer>
+</article>
+
+<style>
+  .post { padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; height: 100%; }
+  header { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-3); font-family: var(--font-mono); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .lbl { color: var(--text-2); }
+  .views { margin-left: auto; display: inline-flex; gap: 5px; align-items: center; }
+  .pics { border-radius: 12px; overflow: hidden; display: grid; gap: 3px; }
+  .pics.many { grid-template-columns: 1fr 1fr; }
+  .pics img { width: 100%; aspect-ratio: 16/10; object-fit: cover; }
+  .clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+  .post-body :global(a.tag), .post-body :global(a[href^="?q="]) { color: var(--accent); text-decoration: none; font-size: .92em; }
+  footer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
+  footer:empty { display: none; }
+  .tg { display: inline-flex; gap: 6px; align-items: center; color: var(--text-3); transition: color .2s; position: relative; z-index: 2; }
+  .tg:hover { color: var(--accent); }
+  .stretched::after { content: ''; position: absolute; inset: 0; }
+</style>

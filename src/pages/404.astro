@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Lost in space">
+  <div class="wrap lost">
+    <span class="kicker">Error 404</span>
+    <h1 class="display">Lost in <em class="grad">space</em>.</h1>
+    <p class="muted">This page drifted out of orbit, or it never existed. Even Altair's light takes 16.7 years to arrive, so maybe it's still on its way.</p>
+    <div class="cta">
+      <a href="/" class="btn btn-primary">Back to home</a>
+      <button class="btn" data-open-palette>Search the site</button>
+    </div>
+  </div>
+</Base>
+<style>
+  .lost { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-top: 100px; }
+  h1 { font-size: clamp(4rem, 14vw, 10rem); margin: 20px 0; }
+  p { max-width: 480px; font-size: 1.15rem; }
+  .cta { display: flex; gap: 12px; margin-top: 20px; }
+</style>

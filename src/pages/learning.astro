@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+import Icon from '../components/Icon.astro';
+import { getCollection } from 'astro:content';
+import { channels, channelUrl } from '../site.config';
+import { channelPosts, fmtDate } from '../lib/content';
+
+const items = (await getCollection('learning')).map((l) => ({ id: l.id, ...l.data }));
+const groups = [
+  { key: 'in-progress', title: 'In progress' },
+  { key: 'planned', title: 'Up next' },
+  { key: 'done', title: 'Completed' },
+] as const;
+const posts = await channelPosts('edu');
+const ch = channels.edu;
+---
+<Base title="Learning" description={ch.blurb}>
+  <div class="wrap">
+    <header class="page-head">
+      <span class="kicker reveal">{ch.title}</span>
+      <h1 class="reveal" style="--d:.08s">Always a <em class="grad">student</em>.</h1>
+      <p class="reveal" style="--d:.16s">Courses, books and topics I'm working through. My method is simple: learn it, build something tiny with it, then explain it in my own words.</p>
+    </header>
+
+    <div class="groups">
+      {groups.map((g) => {
+        const list = items.filter((i) => i.status === g.key);
+        return list.length > 0 && (
+          <section class="grp">
+            <h2 class="kicker">{g.title}</h2>
+            <div class="grid grid-3">
+              {list.map((l, i) => (
+                <div class="card item reveal" style={`--d:${i * 0.06}s`}>
+                  <span class="mono faint">{l.provider}</span>
+                  <h3>{l.title}</h3>
+                  {l.note && <p class="muted">{l.note}</p>}
+                  {l.progress != null && <div class="bar"><i style={`--p:${l.progress}%`}></i></div>}
+                  <div class="foot mono">
+                    {l.progress != null && <span>{l.progress}%</span>}
+                    {l.date && <span>✓ {fmtDate(l.date, { month: 'short', year: 'numeric' })}</span>}
+                    {l.url && <a href={l.url} target="_blank" rel="noopener">Link ↗</a>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+
+    {posts.length > 0 && (
+      <section class="section">
+        <div class="section-head">
+          <div><span class="kicker">Notes from the channel</span><h2>{ch.title}</h2></div>
+          {channelUrl(ch) && <a href={channelUrl(ch)} class="link-arrow" target="_blank" rel="noopener"><Icon name="telegram" size={14} /> Join the channel</a>}
+        </div>
+        <div class="grid grid-3">{posts.slice(0, 6).map((p) => <div class="reveal"><PostCard post={p} /></div>)}</div>
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .grp { margin-bottom: 50px; }
+  .grp h2 { margin-bottom: 18px; }
+  .item { padding: 22px; display: flex; flex-direction: column; gap: 8px; min-height: 170px; }
+  .item h3 { font-size: 1.15rem; font-weight: 500; line-height: 1.3; }
+  .item p { margin: 0; font-size: 14px; }
+  .bar { height: 5px; border-radius: 3px; background: var(--surface-2); margin-top: auto; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: var(--p); background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: inherit; }
+  .foot { display: flex; gap: 14px; font-size: 12px; color: var(--text-3); margin-top: auto; }
+  .bar + .foot { margin-top: 0; }
+  .foot a:hover { color: var(--accent); }
+</style>

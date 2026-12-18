@@ -1,0 +1,15 @@
+title: Shelf Bot
+summary: A Telegram bot that tracks what you read and sends you a yearly reading wrap-up.
+year: 2025
+status: live
+stack:
+  - Python
+  - aiogram
+  - PostgreSQL
+tag: shelfbot
+url: https://t.me/
+featured: true
+accent: "#7fe0c3"
+highlights:
+  - 1,000+ users
+  - Yearly "reading wrapped" cards

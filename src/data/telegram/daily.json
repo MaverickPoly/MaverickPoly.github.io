@@ -1,0 +1,173 @@
+[
+  {
+    "id": "daily-1000",
+    "msgId": 1000,
+    "channel": "daily",
+    "date": "2026-12-18T09:48:00.000Z",
+    "text": "Small rule I started this month: no phone for the first hour after waking up.\n\nTwo weeks in, mornings feel twice as long — in a good way. #habits",
+    "html": "Small rule I started this month: no phone for the first hour after waking up.<br><br>Two weeks in, mornings feel twice as long — in a good way. <a href=\"#\" class=\"tag\">#habits</a>",
+    "photos": [],
+    "hashtags": [
+      "habits"
+    ],
+    "views": "2.8K",
+    "sample": true
+  },
+  {
+    "id": "daily-999",
+    "msgId": 999,
+    "channel": "daily",
+    "date": "2026-12-17T09:49:00.000Z",
+    "text": "Reading tip that changed everything for me: write three sentences after every chapter. Not a summary — what *you* think. #books #reading",
+    "html": "Reading tip that changed everything for me: write three sentences after every chapter. Not a summary — what *you* think. <a href=\"#\" class=\"tag\">#books</a> <a href=\"#\" class=\"tag\">#reading</a>",
+    "photos": [],
+    "hashtags": [
+      "books",
+      "reading"
+    ],
+    "views": "3.0K",
+    "sample": true
+  },
+  {
+    "id": "daily-998",
+    "msgId": 998,
+    "channel": "daily",
+    "date": "2026-12-16T09:20:00.000Z",
+    "text": "Shipped a small feature today that nobody will notice. Those are my favourite kind. Good software is mostly invisible. #dev",
+    "html": "Shipped a small feature today that nobody will notice. Those are my favourite kind. Good software is mostly invisible. <a href=\"#\" class=\"tag\">#dev</a>",
+    "photos": [],
+    "hashtags": [
+      "dev"
+    ],
+    "views": "3.0K",
+    "sample": true
+  },
+  {
+    "id": "daily-997",
+    "msgId": 997,
+    "channel": "daily",
+    "date": "2026-12-14T09:54:00.000Z",
+    "text": "Altair is 16.7 light-years away. The light I saw from it tonight left the star when I was still in school.\n\nPerspective, delivered free every clear night. #thoughts",
+    "html": "Altair is 16.7 light-years away. The light I saw from it tonight left the star when I was still in school.<br><br>Perspective, delivered free every clear night. <a href=\"#\" class=\"tag\">#thoughts</a>",
+    "photos": [],
+    "hashtags": [
+      "thoughts"
+    ],
+    "views": "2.2K",
+    "sample": true
+  },
+  {
+    "id": "daily-996",
+    "msgId": 996,
+    "channel": "daily",
+    "date": "2026-12-13T09:10:00.000Z",
+    "text": "Finished \"Deep Work\" again. Second read hits different when you actually have a job full of Slack pings. #books #read",
+    "html": "Finished \"Deep Work\" again. Second read hits different when you actually have a job full of Slack pings. <a href=\"#\" class=\"tag\">#books</a> <a href=\"#\" class=\"tag\">#read</a>",
+    "photos": [],
+    "hashtags": [
+      "books",
+      "read"
+    ],
+    "views": "2.3K",
+    "sample": true
+  },
+  {
+    "id": "daily-995",
+    "msgId": 995,
+    "channel": "daily",
+    "date": "2026-12-11T09:42:00.000Z",
+    "text": "Three things that made today good:\n1. A long walk with no podcast\n2. Plov at my grandmother’s\n3. A bug that turned out to be a typo #gratitude",
+    "html": "Three things that made today good:<br>1. A long walk with no podcast<br>2. Plov at my grandmother’s<br>3. A bug that turned out to be a typo <a href=\"#\" class=\"tag\">#gratitude</a>",
+    "photos": [],
+    "hashtags": [
+      "gratitude"
+    ],
+    "views": "0.5K",
+    "sample": true
+  },
+  {
+    "id": "daily-994",
+    "msgId": 994,
+    "channel": "daily",
+    "date": "2026-12-09T09:07:00.000Z",
+    "text": "Hot take: the best productivity system is the one you stop thinking about. #productivity",
+    "html": "Hot take: the best productivity system is the one you stop thinking about. <a href=\"#\" class=\"tag\">#productivity</a>",
+    "photos": [],
+    "hashtags": [
+      "productivity"
+    ],
+    "views": "0.5K",
+    "sample": true
+  },
+  {
+    "id": "daily-993",
+    "msgId": 993,
+    "channel": "daily",
+    "date": "2026-12-07T09:31:00.000Z",
+    "text": "Started learning Rust for real. The borrow checker and I are not friends yet, but we are on speaking terms. #learning #rust",
+    "html": "Started learning Rust for real. The borrow checker and I are not friends yet, but we are on speaking terms. <a href=\"#\" class=\"tag\">#learning</a> <a href=\"#\" class=\"tag\">#rust</a>",
+    "photos": [],
+    "hashtags": [
+      "learning",
+      "rust"
+    ],
+    "views": "3.2K",
+    "sample": true
+  },
+  {
+    "id": "daily-992",
+    "msgId": 992,
+    "channel": "daily",
+    "date": "2026-12-04T09:27:00.000Z",
+    "text": "Wrote my first long post on the new site. It is easier to think in paragraphs than in tweets. #writing",
+    "html": "Wrote my first long post on the new site. It is easier to think in paragraphs than in tweets. <a href=\"#\" class=\"tag\">#writing</a>",
+    "photos": [],
+    "hashtags": [
+      "writing"
+    ],
+    "views": "1.7K",
+    "sample": true
+  },
+  {
+    "id": "daily-991",
+    "msgId": 991,
+    "channel": "daily",
+    "date": "2026-12-01T09:01:00.000Z",
+    "text": "Note to self: when you are stuck, go outside. The answer is usually not on the screen. #thoughts",
+    "html": "Note to self: when you are stuck, go outside. The answer is usually not on the screen. <a href=\"#\" class=\"tag\">#thoughts</a>",
+    "photos": [],
+    "hashtags": [
+      "thoughts"
+    ],
+    "views": "2.8K",
+    "sample": true
+  },
+  {
+    "id": "daily-990",
+    "msgId": 990,
+    "channel": "daily",
+    "date": "2026-11-27T09:55:00.000Z",
+    "text": "Week recap: 2 books, 1 side project shipped, 0 hours of doom-scrolling. Proud of that last one. #weekly",
+    "html": "Week recap: 2 books, 1 side project shipped, 0 hours of doom-scrolling. Proud of that last one. <a href=\"#\" class=\"tag\">#weekly</a>",
+    "photos": [],
+    "hashtags": [
+      "weekly"
+    ],
+    "views": "0.5K",
+    "sample": true
+  },
+  {
+    "id": "daily-989",
+    "msgId": 989,
+    "channel": "daily",
+    "date": "2026-11-23T09:10:00.000Z",
+    "text": "Every year I pick one word. 2026 was “depth”. Thinking about next year’s already. #reflection",
+    "html": "Every year I pick one word. 2026 was “depth”. Thinking about next year’s already. <a href=\"#\" class=\"tag\">#reflection</a>",
+    "photos": [],
+    "hashtags": [
+      "reflection"
+    ],
+    "views": "2.1K",
+    "sample": true
+  }
+]

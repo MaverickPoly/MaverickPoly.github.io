@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site, socials, channels, channelUrl } from '../site.config';
+const chanIcons: Record<string, string> = { daily: 'sparkle', photos: 'camera', dev: 'code', gaming: 'gamepad', edu: 'cap', quotes: 'quote', library: 'book' };
+const items = [
+  ...Object.entries(channels).filter(([, c]) => channelUrl(c)).map(([k, c]) => ({ icon: chanIcons[k], label: c.title, sub: c.blurb, url: channelUrl(c) })),
+  ...socials.filter((s) => s.url).map((s) => ({ icon: s.id, label: s.label, sub: s.url.replace(/^(https?:\/\/(www\.)?|mailto:)/, ''), url: s.url })),
+];
+---
+<Base title="Links" description={`Every place to find ${site.fullName}.`}>
+  <div class="links">
+    <img src={site.avatar} alt="" class="av reveal" />
+    <h1 class="display reveal" style="--d:.06s">{site.fullName}</h1>
+    <p class="muted reveal" style="--d:.1s">{site.role}</p>
+    <div class="list">
+      <a href="/" class="item card reveal featured" style="--d:.14s"><Icon name="star" size={20} /><span><b>My website</b><small>Writing, projects, books & photos</small></span><Icon name="arrow-up-right" size={18} /></a>
+      {items.map((it, i) => (
+        <a href={it.url} target="_blank" rel="me noopener" class="item card reveal" style={`--d:${0.18 + i * 0.04}s`}>
+          <Icon name={it.icon} size={20} /><span><b>{it.label}</b><small>{it.sub}</small></span><Icon name="arrow-up-right" size={18} />
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>
+<style>
+  .links { max-width: 520px; margin: 0 auto; padding: 140px 16px 40px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .av { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px rgb(var(--accent-rgb) / .5), 0 0 50px -6px var(--accent); }
+  h1 { font-size: 3rem; margin: 20px 0 4px; }
+  .list { width: 100%; display: grid; gap: 10px; margin-top: 34px; }
+  .item { display: grid; grid-template-columns: 24px 1fr 20px; gap: 16px; align-items: center; padding: 16px 20px; text-align: left; }
+  .item span { display: flex; flex-direction: column; }
+  .item b { font-weight: 500; }
+  .item small { color: var(--text-3); font-size: 12.5px; }
+  .item > :global(svg:first-child) { color: var(--accent); }
+  .featured { border-color: rgb(var(--accent-rgb) / .35); background: linear-gradient(120deg, rgb(var(--accent-rgb) / .12), var(--surface)); }
+</style>

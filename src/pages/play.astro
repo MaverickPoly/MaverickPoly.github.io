@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Rating from '../components/Rating.astro';
+import PostCard from '../components/PostCard.astro';
+import Icon from '../components/Icon.astro';
+import { getCollection } from 'astro:content';
+import { channels, channelUrl } from '../site.config';
+import { channelPosts, hueColor } from '../lib/content';
+
+const games = (await getCollection('games')).map((g) => ({ id: g.id, ...g.data }));
+const order = { playing: 0, forever: 1, finished: 2, backlog: 3 } as const;
+games.sort((a, b) => order[a.status] - order[b.status] || (b.year ?? 0) - (a.year ?? 0));
+const hours = games.reduce((s, g) => s + (g.hours ?? 0), 0);
+const posts = await channelPosts('gaming');
+const label = { playing: 'Now playing', forever: 'Forever game', finished: 'Finished', backlog: 'Backlog' };
+const ch = channels.gaming;
+---
+<Base title="Play" description={ch.blurb}>
+  <div class="wrap">
+    <header class="page-head">
+      <span class="kicker reveal">{ch.title} · {hours} hours logged</span>
+      <h1 class="reveal" style="--d:.08s">Press <em class="grad">start</em>.</h1>
+      <p class="reveal" style="--d:.16s">Games I play, have played, and keep meaning to play. I think the best ones respect your time and stay with you for years.</p>
+    </header>
+
+    <div class="filters reveal" data-filters="#games">
+      <button class="filter" data-filter="all" aria-pressed="true">All</button>
+      {Object.entries(label).map(([k, v]) => <button class="filter" data-filter={k} aria-pressed="false">{v}</button>)}
+    </div>
+
+    <div id="games" class="games">
+      {games.map((g, i) => (
+        <article class="card game reveal" style={`--d:${(i % 4) * 0.05}s; --gc:${g.color ?? hueColor(g.title, 50, 35)}`} data-tags={g.status}>
+          <div class="art" aria-hidden="true"><span class="display">{g.title.split(' ').map((w) => w[0]).join('').slice(0, 3)}</span></div>
+          <div class="info">
+            <span class:list={['st', g.status]}>{label[g.status]}</span>
+            <h3>{g.title}</h3>
+            <span class="mono faint">{g.platform}{g.year ? ` · ${g.year}` : ''}{g.hours ? ` · ${g.hours}h` : ''}</span>
+            {g.note && <p class="muted">{g.note}</p>}
+            <Rating value={g.rating} />
+          </div>
+        </article>
+      ))}
+    </div>
+
+    {posts.length > 0 && (
+      <section class="section">
+        <div class="section-head">
+          <div><span class="kicker">From the channel</span><h2>{ch.title}</h2></div>
+          {channelUrl(ch) && <a href={channelUrl(ch)} class="link-arrow" target="_blank" rel="noopener"><Icon name="telegram" size={14} /> Join the channel</a>}
+        </div>
+        <div class="grid grid-2">{posts.slice(0, 6).map((p) => <div class="reveal"><PostCard post={p} /></div>)}</div>
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+  .game { display: grid; grid-template-columns: 110px 1fr; min-height: 170px; }
+  .art { position: relative; background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--gc) 70%, white 20%), var(--gc) 50%, color-mix(in srgb, var(--gc) 60%, black)); display: grid; place-items: center; overflow: hidden; }
+  .art::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 2px, rgb(0 0 0 / .12) 2px 3px); mix-blend-mode: multiply; }
+  .art span { font-size: 2.6rem; color: rgb(255 255 255 / .9); text-shadow: 0 4px 20px rgb(0 0 0 / .4); transition: transform .6s var(--ease); }
+  .game:hover .art span { transform: scale(1.15) rotate(-4deg); }
+  .info { padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; }
+  .info h3 { font-size: 1.15rem; font-weight: 500; }
+  .info p { margin: 6px 0; font-size: 14px; }
+  .st { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-3); }
+  .st.playing { color: #4ade80; }
+  .st.forever { color: var(--accent-2); }
+</style>

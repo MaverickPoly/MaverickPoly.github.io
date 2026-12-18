@@ -1,0 +1,58 @@
+[
+  {
+    "id": "gaming-1000",
+    "msgId": 1000,
+    "channel": "gaming",
+    "date": "2026-12-16T09:10:00.000Z",
+    "text": "Outer Wilds: just had the moment where everything clicked. No spoilers — just play it knowing nothing. 10/10. #outerwilds",
+    "html": "Outer Wilds: just had the moment where everything clicked. No spoilers — just play it knowing nothing. 10/10. <a href=\"#\" class=\"tag\">#outerwilds</a>",
+    "photos": [],
+    "hashtags": [
+      "outerwilds"
+    ],
+    "views": "1.2K",
+    "sample": true
+  },
+  {
+    "id": "gaming-999",
+    "msgId": 999,
+    "channel": "gaming",
+    "date": "2026-12-10T09:14:00.000Z",
+    "text": "Hollow Knight finally done. 47 hours, countless deaths, zero regrets. #hollowknight",
+    "html": "Hollow Knight finally done. 47 hours, countless deaths, zero regrets. <a href=\"#\" class=\"tag\">#hollowknight</a>",
+    "photos": [],
+    "hashtags": [
+      "hollowknight"
+    ],
+    "views": "2.2K",
+    "sample": true
+  },
+  {
+    "id": "gaming-998",
+    "msgId": 998,
+    "channel": "gaming",
+    "date": "2026-12-03T09:02:00.000Z",
+    "text": "Unpopular opinion: the best games respect your time. Short and memorable beats long and forgettable. #thoughts",
+    "html": "Unpopular opinion: the best games respect your time. Short and memorable beats long and forgettable. <a href=\"#\" class=\"tag\">#thoughts</a>",
+    "photos": [],
+    "hashtags": [
+      "thoughts"
+    ],
+    "views": "1.2K",
+    "sample": true
+  },
+  {
+    "id": "gaming-997",
+    "msgId": 997,
+    "channel": "gaming",
+    "date": "2026-11-26T09:24:00.000Z",
+    "text": "Back to chess.com for the winter. Rating goal: 1600 by March. #chess",
+    "html": "Back to chess.com for the winter. Rating goal: 1600 by March. <a href=\"#\" class=\"tag\">#chess</a>",
+    "photos": [],
+    "hashtags": [
+      "chess"
+    ],
+    "views": "2.9K",
+    "sample": true
+  }
+]

@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { getCollection } from 'astro:content';
+import { channels } from '../../site.config';
+import { channelPosts, fmtDate } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const list = await getCollection('projects');
+  return list.map((p) => ({ params: { id: p.id }, props: { p: { id: p.id, ...p.data } } }));
+}
+const { p } = Astro.props;
+const dev = await channelPosts('dev');
+const log = p.tag ? dev.filter((d) => d.hashtags.includes(p.tag!.toLowerCase())) : [];
+const status: Record<string, string> = { live: 'Live', building: 'In progress', archived: 'Archived', idea: 'Idea' };
+---
+<Base title={p.title} description={p.summary}>
+  <div class="glow" style={`--pc:${p.accent ?? 'var(--accent)'}`} aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="page-head">
+      <a href="/projects" class="link-arrow">← All projects</a>
+      <div class="meta mono reveal">
+        <span class="chip chip-accent">{status[p.status]}</span><span class="chip">{p.year}</span>
+      </div>
+      <h1 class="reveal" style="--d:.08s">{p.title}</h1>
+      <p class="reveal" style="--d:.16s">{p.summary}</p>
+      <div class="links reveal" style="--d:.24s">
+        {p.url && <a href={p.url} class="btn btn-primary" target="_blank" rel="noopener">Visit <Icon name="arrow-up-right" /></a>}
+        {p.repo && <a href={p.repo} class="btn" target="_blank" rel="noopener"><Icon name="github" size={16} /> Source</a>}
+      </div>
+    </header>
+
+    <div class="cols">
+      <div>
+        {p.description && <p class="desc reveal">{p.description}</p>}
+        {p.highlights.length > 0 && (
+          <ul class="hl">
+            {p.highlights.map((h, i) => <li class="reveal" style={`--d:${i * 0.06}s`}><Icon name="sparkle" size={16} /> {h}</li>)}
+          </ul>
+        )}
+
+        <h2 class="lt display">Dev log</h2>
+        {log.length === 0 ? (
+          <p class="empty">No log entries yet. Tag a post <code>#{p.tag ?? p.id}</code> in {channels.dev.title} and it will show up here after the next sync.</p>
+        ) : (
+          <ol class="log">
+            {log.map((e) => (
+              <li class="reveal">
+                <time class="mono">{fmtDate(e.date)}</time>
+                <div class="post-body" set:html={e.html} />
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+      <aside class="side reveal">
+        <span class="kicker">Built with</span>
+        <div class="chips">{p.stack.map((s) => <span class="chip">{s}</span>)}</div>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .glow { position: absolute; top: -200px; right: -200px; width: 800px; height: 800px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--pc) 25%, transparent), transparent 60%); pointer-events: none; z-index: 0; }
+  .meta { display: flex; gap: 8px; margin-top: 30px; }
+  .links { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
+  .cols { display: grid; grid-template-columns: 1fr 260px; gap: 60px; position: relative; }
+  .desc { font-size: 1.2rem; line-height: 1.6; margin: 0 0 30px; }
+  .hl { list-style: none; padding: 0; margin: 0 0 60px; display: grid; gap: 10px; }
+  .hl li { display: flex; gap: 12px; align-items: center; padding: 14px 18px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); }
+  .hl :global(svg) { color: var(--accent-2); flex: none; }
+  .lt { font-size: 2.4rem; margin-bottom: 24px; }
+  .log { list-style: none; padding: 0 0 0 26px; margin: 0; border-left: 1px solid var(--border-strong); }
+  .log li { position: relative; padding-bottom: 28px; }
+  .log li::before { content: ''; position: absolute; left: -31px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .log time { font-size: 12px; color: var(--text-3); display: block; margin-bottom: 6px; }
+  .side { position: sticky; top: 110px; align-self: start; display: flex; flex-direction: column; gap: 14px; }
+  @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } .side { position: static; order: -1; } }
+</style>

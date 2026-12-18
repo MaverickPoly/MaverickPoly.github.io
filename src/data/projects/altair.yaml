@@ -1,0 +1,20 @@
+title: Altair
+summary: This website — a personal sky that mirrors my Telegram channels into a static archive.
+description: >-
+  Built with Astro, with zero servers. A GitHub Action reads my public Telegram channels every night, downloads posts
+  and photos into the repo, and rebuilds the site.
+year: 2026
+status: live
+stack:
+  - Astro
+  - TypeScript
+  - GitHub Actions
+  - Pagefind
+tag: altair
+repo: https://github.com/
+featured: true
+accent: "#a9d0ff"
+highlights:
+  - Nightly Telegram → static site sync
+  - ⌘K command palette with full-text search
+  - Hand-drawn Aquila constellation hero

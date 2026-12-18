@@ -1,0 +1,8 @@
+title: Weatherline
+summary: A tiny CLI that prints tomorrow's weather as a one-line sparkline.
+year: 2024
+status: archived
+stack:
+  - Go
+repo: https://github.com/
+accent: "#8ec5ff"

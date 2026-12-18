@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const items = (await getCollection('uses')).map((u) => u.data);
+const groups = [...new Set(items.map((i) => i.group))];
+---
+<Base title="Uses" description="The gear and software I use every day.">
+  <div class="wrap">
+    <header class="page-head">
+      <span class="kicker reveal">/uses</span>
+      <h1 class="reveal" style="--d:.08s">Tools of the <em class="grad">trade</em>.</h1>
+      <p class="reveal" style="--d:.16s">The hardware, software and small tools I use every day. People ask, so here's the list.</p>
+    </header>
+    {groups.map((g) => (
+      <section class="grp reveal">
+        <h2 class="display">{g}</h2>
+        <ul>
+          {items.filter((i) => i.group === g).map((i) => (
+            <li>
+              {i.url ? <a href={i.url} target="_blank" rel="noopener"><b>{i.name} ↗</b></a> : <b>{i.name}</b>}
+              {i.note && <span class="muted">{i.note}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  .grp { display: grid; grid-template-columns: 260px 1fr; gap: 30px; padding: 34px 0; border-top: 1px solid var(--border); }
+  h2 { font-size: 2.2rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  li { display: flex; flex-direction: column; }
+  b { font-weight: 500; }
+  a b:hover { color: var(--accent); }
+  li span { font-size: 15px; }
+  @media (max-width: 700px) { .grp { grid-template-columns: 1fr; gap: 14px; } }
+</style>

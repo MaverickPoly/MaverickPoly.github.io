@@ -1,0 +1,74 @@
+[
+  {
+    "id": "edu-1000",
+    "msgId": 1000,
+    "channel": "edu",
+    "date": "2026-12-17T09:53:00.000Z",
+    "text": "Finished chapter 8 of the Rust Book — lifetimes. Wrote notes in my own words, which is the only way it sticks. #rust",
+    "html": "Finished chapter 8 of the Rust Book — lifetimes. Wrote notes in my own words, which is the only way it sticks. <a href=\"#\" class=\"tag\">#rust</a>",
+    "photos": [],
+    "hashtags": [
+      "rust"
+    ],
+    "views": "2.4K",
+    "sample": true
+  },
+  {
+    "id": "edu-999",
+    "msgId": 999,
+    "channel": "edu",
+    "date": "2026-12-12T09:19:00.000Z",
+    "text": "Free resource I keep recommending: CS50 by Harvard. Still the best intro to computer science out there. #cs50 #resources",
+    "html": "Free resource I keep recommending: CS50 by Harvard. Still the best intro to computer science out there. <a href=\"#\" class=\"tag\">#cs50</a> <a href=\"#\" class=\"tag\">#resources</a>",
+    "photos": [],
+    "hashtags": [
+      "cs50",
+      "resources"
+    ],
+    "views": "2.9K",
+    "sample": true
+  },
+  {
+    "id": "edu-998",
+    "msgId": 998,
+    "channel": "edu",
+    "date": "2026-12-06T09:28:00.000Z",
+    "text": "Learning method that works for me: learn → build something tiny → explain it to someone. #learning",
+    "html": "Learning method that works for me: learn → build something tiny → explain it to someone. <a href=\"#\" class=\"tag\">#learning</a>",
+    "photos": [],
+    "hashtags": [
+      "learning"
+    ],
+    "views": "1.0K",
+    "sample": true
+  },
+  {
+    "id": "edu-997",
+    "msgId": 997,
+    "channel": "edu",
+    "date": "2026-11-29T09:44:00.000Z",
+    "text": "Started “Designing Data-Intensive Applications” study group. Chapter 1 discussion on Sunday. #ddia",
+    "html": "Started “Designing Data-Intensive Applications” study group. Chapter 1 discussion on Sunday. <a href=\"#\" class=\"tag\">#ddia</a>",
+    "photos": [],
+    "hashtags": [
+      "ddia"
+    ],
+    "views": "1.9K",
+    "sample": true
+  },
+  {
+    "id": "edu-996",
+    "msgId": 996,
+    "channel": "edu",
+    "date": "2026-11-20T09:14:00.000Z",
+    "text": "Passed the AWS Cloud Practitioner exam today. On to Solutions Architect next. #aws #certificate",
+    "html": "Passed the AWS Cloud Practitioner exam today. On to Solutions Architect next. <a href=\"#\" class=\"tag\">#aws</a> <a href=\"#\" class=\"tag\">#certificate</a>",
+    "photos": [],
+    "hashtags": [
+      "aws",
+      "certificate"
+    ],
+    "views": "3.0K",
+    "sample": true
+  }
+]

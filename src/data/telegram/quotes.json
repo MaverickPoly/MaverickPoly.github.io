@@ -1,0 +1,189 @@
+[
+  {
+    "id": "quotes-1000",
+    "msgId": 1000,
+    "channel": "quotes",
+    "date": "2026-12-17T22:30:00.000Z",
+    "text": "On being a beginner at many things\n\nPeople say “jack of all trades, master of none”. They forget how the line ends: “but oftentimes better than a master of one.” Learning chess made me a more patient programmer. Physics made me a better writer. Interests don’t compete, they compound. #essay #polymath",
+    "html": "On being a beginner at many things<br><br>People say “jack of all trades, master of none”. They forget how the line ends: “but oftentimes better than a master of one.” Learning chess made me a more patient programmer. Physics made me a better writer. Interests don’t compete, they compound. <a href=\"#\" class=\"tag\">#essay</a> <a href=\"#\" class=\"tag\">#polymath</a>",
+    "photos": [],
+    "hashtags": [
+      "essay",
+      "polymath"
+    ],
+    "views": "1.4K",
+    "sample": true
+  },
+  {
+    "id": "quotes-999",
+    "msgId": 999,
+    "channel": "quotes",
+    "date": "2026-12-12T23:42:00.000Z",
+    "text": "Late-night thought: the hardest part of learning anything is the week where you know enough to see how much you don’t know. Most people quit there. That week is the door. #thoughts",
+    "html": "Late-night thought: the hardest part of learning anything is the week where you know enough to see how much you don’t know. Most people quit there. That week is the door. <a href=\"#\" class=\"tag\">#thoughts</a>",
+    "photos": [],
+    "hashtags": [
+      "thoughts"
+    ],
+    "views": "2.3K",
+    "sample": true
+  },
+  {
+    "id": "quotes-998",
+    "msgId": 998,
+    "channel": "quotes",
+    "date": "2026-12-03T21:06:00.000Z",
+    "text": "Why I write every day\n\nNot because I have something to say every day, but because writing is how I find out what I think. The days with nothing to say are the most useful. #essay",
+    "html": "Why I write every day<br><br>Not because I have something to say every day, but because writing is how I find out what I think. The days with nothing to say are the most useful. <a href=\"#\" class=\"tag\">#essay</a>",
+    "photos": [],
+    "hashtags": [
+      "essay"
+    ],
+    "views": "1.0K",
+    "sample": true
+  },
+  {
+    "id": "quotes-997",
+    "msgId": 997,
+    "channel": "quotes",
+    "date": "2026-12-18T09:53:00.000Z",
+    "text": "What I cannot create, I do not understand.\n— Richard Feynman",
+    "html": "What I cannot create, I do not understand.<br>— Richard Feynman",
+    "photos": [],
+    "hashtags": [],
+    "views": "1.8K",
+    "sample": true
+  },
+  {
+    "id": "quotes-996",
+    "msgId": 996,
+    "channel": "quotes",
+    "date": "2026-12-16T09:28:00.000Z",
+    "text": "We suffer more often in imagination than in reality.\n— Seneca",
+    "html": "We suffer more often in imagination than in reality.<br>— Seneca",
+    "photos": [],
+    "hashtags": [],
+    "views": "1.9K",
+    "sample": true
+  },
+  {
+    "id": "quotes-995",
+    "msgId": 995,
+    "channel": "quotes",
+    "date": "2026-12-15T09:33:00.000Z",
+    "text": "Simplicity is prerequisite for reliability.\n— Edsger W. Dijkstra",
+    "html": "Simplicity is prerequisite for reliability.<br>— Edsger W. Dijkstra",
+    "photos": [],
+    "hashtags": [],
+    "views": "2.8K",
+    "sample": true
+  },
+  {
+    "id": "quotes-994",
+    "msgId": 994,
+    "channel": "quotes",
+    "date": "2026-12-13T09:52:00.000Z",
+    "text": "The best way to predict the future is to invent it.\n— Alan Kay",
+    "html": "The best way to predict the future is to invent it.<br>— Alan Kay",
+    "photos": [],
+    "hashtags": [],
+    "views": "0.6K",
+    "sample": true
+  },
+  {
+    "id": "quotes-993",
+    "msgId": 993,
+    "channel": "quotes",
+    "date": "2026-12-11T09:29:00.000Z",
+    "text": "He who has a why to live can bear almost any how.\n— Friedrich Nietzsche",
+    "html": "He who has a why to live can bear almost any how.<br>— Friedrich Nietzsche",
+    "photos": [],
+    "hashtags": [],
+    "views": "1.6K",
+    "sample": true
+  },
+  {
+    "id": "quotes-992",
+    "msgId": 992,
+    "channel": "quotes",
+    "date": "2026-12-09T09:30:00.000Z",
+    "text": "Make it work, make it right, make it fast.\n— Kent Beck",
+    "html": "Make it work, make it right, make it fast.<br>— Kent Beck",
+    "photos": [],
+    "hashtags": [],
+    "views": "1.4K",
+    "sample": true
+  },
+  {
+    "id": "quotes-991",
+    "msgId": 991,
+    "channel": "quotes",
+    "date": "2026-12-06T09:36:00.000Z",
+    "text": "The impediment to action advances action. What stands in the way becomes the way.\n— Marcus Aurelius",
+    "html": "The impediment to action advances action. What stands in the way becomes the way.<br>— Marcus Aurelius",
+    "photos": [],
+    "hashtags": [],
+    "views": "0.5K",
+    "sample": true
+  },
+  {
+    "id": "quotes-990",
+    "msgId": 990,
+    "channel": "quotes",
+    "date": "2026-12-04T09:44:00.000Z",
+    "text": "Talk is cheap. Show me the code.\n— Linus Torvalds",
+    "html": "Talk is cheap. Show me the code.<br>— Linus Torvalds",
+    "photos": [],
+    "hashtags": [],
+    "views": "1.4K",
+    "sample": true
+  },
+  {
+    "id": "quotes-989",
+    "msgId": 989,
+    "channel": "quotes",
+    "date": "2026-12-01T09:00:00.000Z",
+    "text": "The unexamined life is not worth living.\n— Socrates",
+    "html": "The unexamined life is not worth living.<br>— Socrates",
+    "photos": [],
+    "hashtags": [],
+    "views": "2.8K",
+    "sample": true
+  },
+  {
+    "id": "quotes-988",
+    "msgId": 988,
+    "channel": "quotes",
+    "date": "2026-11-28T09:33:00.000Z",
+    "text": "Not all those who wander are lost.\n— J.R.R. Tolkien",
+    "html": "Not all those who wander are lost.<br>— J.R.R. Tolkien",
+    "photos": [],
+    "hashtags": [],
+    "views": "0.9K",
+    "sample": true
+  },
+  {
+    "id": "quotes-987",
+    "msgId": 987,
+    "channel": "quotes",
+    "date": "2026-11-25T09:34:00.000Z",
+    "text": "Seek knowledge from the cradle to the grave.\n— Proverb",
+    "html": "Seek knowledge from the cradle to the grave.<br>— Proverb",
+    "photos": [],
+    "hashtags": [],
+    "views": "1.7K",
+    "sample": true
+  },
+  {
+    "id": "quotes-986",
+    "msgId": 986,
+    "channel": "quotes",
+    "date": "2026-11-22T09:09:00.000Z",
+    "text": "Stay hungry. Stay foolish.\n— Stewart Brand",
+    "html": "Stay hungry. Stay foolish.<br>— Stewart Brand",
+    "photos": [],
+    "hashtags": [],
+    "views": "3.2K",
+    "sample": true
+  }
+]

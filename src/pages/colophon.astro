@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Colophon" description="How this site is made.">
+  <div class="wrap wrap-prose">
+    <header class="page-head">
+      <span class="kicker reveal">/colophon</span>
+      <h1 class="reveal" style="--d:.08s">How this site is <em class="grad">made</em>.</h1>
+    </header>
+    <div class="prose reveal" style="--d:.15s">
+      <p>This site is fully static. There's no server and no database, and it costs nothing to run. Every page is plain HTML generated at build time.</p>
+      <h2>Telegram first</h2>
+      <p>I write first in my Telegram channels. Every night a GitHub Action reads each public channel's web preview, saves new posts and photos into the repository as plain files, then rebuilds and redeploys the site. Hashtags connect posts to the right page: <code>#orbit</code> in my IT channel becomes a dev-log entry on the Orbit project page.</p>
+      <h2>Stack</h2>
+      <ul>
+        <li><a href="https://astro.build" target="_blank" rel="noopener">Astro</a>, with content collections for every kind of content</li>
+        <li><a href="https://pagefind.app" target="_blank" rel="noopener">Pagefind</a> for full-text search in the ⌘K palette, with no server</li>
+        <li>GitHub Actions for the nightly sync and deploy</li>
+        <li>No CSS framework, just a small hand-written design system</li>
+      </ul>
+      <h2>Type & colour</h2>
+      <p>Headlines are set in <em>Instrument Serif</em>, text in <em>Geist</em>, and code in <em>Geist Mono</em>. The palette borrows from Altair itself: a hot, blue-white A-type star on a deep night sky, with a warm gold accent.</p>
+      <h2>The sky</h2>
+      <p>The constellation on the home page is Aquila, the eagle, plotted from the real coordinates of its stars. The starfield is drawn on a canvas and reacts to your cursor and scrolling. Shooting stars appear every few seconds. If your system asks for reduced motion, all of the animation switches off.</p>
+    </div>
+  </div>
+</Base>

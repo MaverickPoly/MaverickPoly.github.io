@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { render } from 'astro:content';
+import { fmtDate, getNow } from '../lib/content';
+const now = await getNow();
+const { Content } = now.entry ? await render(now.entry) : { Content: null };
+---
+<Base title="Now" description="What I'm focused on right now.">
+  <div class="wrap wrap-prose">
+    <header class="page-head">
+      <span class="kicker reveal">/now · updated {fmtDate(now.updated, { month: 'long', day: 'numeric', year: 'numeric' })}</span>
+      <h1 class="reveal" style="--d:.08s">What I’m doing <em class="grad">now</em>.</h1>
+      <p class="reveal" style="--d:.16s">A <a href="https://nownownow.com/about" target="_blank" rel="noopener" style="color:var(--accent)">now page</a> is a snapshot of what I'm focused on this month, the kind of thing you'd tell a friend you hadn't seen in a year.</p>
+    </header>
+    <div class="prose reveal" style="--d:.2s">{Content && <Content />}</div>
+  </div>
+</Base>

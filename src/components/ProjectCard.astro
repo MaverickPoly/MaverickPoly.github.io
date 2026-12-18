@@ -1,0 +1,43 @@
+---
+import Icon from './Icon.astro';
+interface Props { p: { id: string; title: string; summary: string; year: number; status: string; stack: string[]; accent?: string } ; big?: boolean }
+const { p, big = false } = Astro.props;
+const status: Record<string, string> = { live: 'Live', building: 'Building', archived: 'Archived', idea: 'Idea' };
+---
+<a href={`/projects/${p.id}`} class:list={['card', 'proj', { big }]} style={`--pc:${p.accent ?? 'var(--accent)'}`}>
+  <div class="orb" aria-hidden="true"></div>
+  <div class="top">
+    <span class:list={['status', p.status]}><i></i>{status[p.status]}</span>
+    <span class="yr mono">{p.year}</span>
+  </div>
+  <h3 class="display">{p.title}</h3>
+  <p class="muted">{p.summary}</p>
+  <div class="bottom">
+    <div class="chips">{p.stack.slice(0, 4).map((s) => <span class="chip">{s}</span>)}</div>
+    <span class="go"><Icon name="arrow-up-right" size={18} /></span>
+  </div>
+</a>
+
+<style>
+  .proj { padding: 26px; display: flex; flex-direction: column; gap: 12px; min-height: 280px; }
+  .big { min-height: 360px; }
+  .orb {
+    position: absolute; width: 260px; height: 260px; right: -80px; top: -90px; border-radius: 50%; z-index: -1;
+    background: radial-gradient(circle, color-mix(in srgb, var(--pc) 45%, transparent), transparent 65%);
+    filter: blur(10px); opacity: .55; transition: transform .8s var(--ease), opacity .6s;
+  }
+  .proj:hover .orb { transform: translate(-30px, 30px) scale(1.2); opacity: .9; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .status { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text-2); font-family: var(--font-mono); }
+  .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); }
+  .status.live i { background: #4ade80; box-shadow: 0 0 10px #4ade80; }
+  .status.building i { background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); animation: blink 1.6s infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .yr { color: var(--text-3); }
+  h3 { font-size: 2.3rem; margin-top: auto; }
+  .big h3 { font-size: clamp(2.4rem, 4vw, 3.3rem); }
+  p { margin: 0; font-size: 15px; max-width: 46ch; }
+  .bottom { display: flex; justify-content: space-between; align-items: end; gap: 10px; margin-top: 8px; }
+  .go { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--border-strong); transition: all .4s var(--ease); }
+  .proj:hover .go { background: var(--text); color: var(--bg); transform: rotate(45deg); }
+</style>

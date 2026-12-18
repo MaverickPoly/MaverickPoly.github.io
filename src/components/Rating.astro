@@ -1,0 +1,9 @@
+---
+interface Props { value?: number }
+const v = Astro.props.value ?? 0;
+---
+{v > 0 && (
+  <span class="stars" aria-label={`${v} out of 5`}>
+    {[1, 2, 3, 4, 5].map((i) => <span class:list={[{ off: i > v }]}>★</span>)}
+  </span>
+)}

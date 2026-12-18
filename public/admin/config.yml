@@ -1,0 +1,259 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.3.0/schema/sveltia-cms.json
+#
+# Admin panel for the Altair site → open /admin/ on the live site
+# (or http://localhost:4321/admin/index.html while running `npm run dev`).
+# Every save is a commit to GitHub, which rebuilds and redeploys the site.
+
+backend:
+  name: github
+  repo: MaverickPoly/altair      # ← change to your repo ("user/name") once it exists
+  branch: main
+  commit_messages:
+    create: 'admin: add {{collection}} “{{slug}}”'
+    update: 'admin: update {{collection}} “{{slug}}”'
+    delete: 'admin: delete {{collection}} “{{slug}}”'
+    uploadMedia: 'admin: upload “{{path}}”'
+    deleteMedia: 'admin: delete “{{path}}”'
+
+site_url: https://altair.example.com
+display_url: https://altair.example.com
+
+media_folder: public/uploads
+public_folder: /uploads
+
+output:
+  omit_empty_optional_fields: true
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  # ── Things that show up in the feeds, next to Telegram posts ─────────────
+  - name: notes
+    label: Daily notes
+    label_singular: Daily note
+    description: Short notes written here instead of Telegram. They appear in Altair Daily on the site, mixed in by date.
+    icon: edit_note
+    folder: src/content/notes
+    create: true
+    slug: '{{year}}-{{month}}-{{day}}-{{hour}}{{minute}}'
+    summary: '{{date}} — {{body | truncate(70)}}'
+    sortable_fields: { fields: [date], default: { field: date, direction: descending } }
+    fields:
+      - { name: date, label: Date, widget: datetime, default: '{{now}}' }
+      - { name: body, label: Note, widget: markdown, hint: 'Write freely. #hashtags work like in Telegram.' }
+      - { name: photos, label: Photos, widget: image, multiple: true, required: false }
+      - { name: tags, label: Extra tags, widget: list, required: false }
+
+  - name: shots
+    label: Photos
+    label_singular: Photo
+    description: Photos added here appear in the gallery alongside Polymath Captures.
+    icon: photo_camera
+    folder: src/data/shots
+    format: yaml
+    extension: yaml
+    create: true
+    slug: '{{year}}-{{month}}-{{day}}-{{hour}}{{minute}}{{second}}'
+    summary: '{{caption}} ({{date}})'
+    sortable_fields: { fields: [date], default: { field: date, direction: descending } }
+    fields:
+      - { name: image, label: Photo, widget: image }
+      - { name: caption, label: Caption, widget: string, required: false }
+      - { name: date, label: Date, widget: datetime, type: date, default: '{{now}}' }
+      - { name: tags, label: Tags, widget: list, required: false }
+
+  - name: articles
+    label: Articles
+    label_singular: Article
+    description: Long-form writing on /writing.
+    icon: article
+    folder: src/content/articles
+    create: true
+    slug: '{{slug}}'
+    sortable_fields: { fields: [date, title], default: { field: date, direction: descending } }
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: description, label: Short description, widget: text, required: false }
+      - { name: date, label: Date, widget: datetime, type: date, default: '{{now}}' }
+      - { name: stage, label: 'How finished is it?', widget: select, default: evergreen,
+          options: [{ label: '🌱 Seedling: rough idea', value: seedling }, { label: '🌿 Growing: still shaping it', value: growing }, { label: '🌳 Evergreen: finished', value: evergreen }] }
+      - { name: tags, label: Tags, widget: list, required: false }
+      - { name: featured, label: Feature on home page, widget: boolean, default: false, required: false }
+      - { name: draft, label: 'Draft (hidden from the site)', widget: boolean, default: false, required: false }
+      - { name: body, label: Text, widget: markdown }
+
+  # ── Your collections ──────────────────────────────────────────────────────
+  - name: books
+    label: Books
+    label_singular: Book
+    icon: menu_book
+    folder: src/data/books
+    format: yaml
+    extension: yaml
+    create: true
+    identifier_field: title
+    slug: '{{slug}}'
+    summary: '{{title}} — {{author}}'
+    sortable_fields: { fields: [title, author, finished, rating], default: { field: finished, direction: descending } }
+    view_groups: { groups: [{ name: status, label: Status, field: status }], default: status }
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: author, label: Author, widget: string }
+      - { name: status, label: Status, widget: select, default: read,
+          options: [{ label: Read, value: read }, { label: Reading now, value: reading }, { label: Want to read, value: want }] }
+      - { name: finished, label: Finished on, widget: datetime, type: date, required: false }
+      - { name: rating, label: 'Rating (1–5)', widget: number, value_type: int, min: 1, max: 5, required: false }
+      - { name: review, label: 'Your review (a few honest sentences)', widget: text, required: false }
+      - { name: quote, label: Favourite line, widget: text, required: false }
+      - { name: tags, label: Tags, widget: list, required: false }
+      - { name: pages, label: Pages, widget: number, value_type: int, required: false }
+      - { name: cover, label: Cover image, widget: image, required: false, hint: 'Optional. Without one, the site draws a cover.' }
+      - { name: color, label: "Cover colour (when there's no image)", widget: color, required: false }
+
+  - name: projects
+    label: Projects
+    label_singular: Project
+    icon: code
+    folder: src/data/projects
+    format: yaml
+    extension: yaml
+    create: true
+    identifier_field: title
+    slug: '{{slug}}'
+    summary: '{{title}} · {{status}} · {{year}}'
+    fields:
+      - { name: title, label: Name, widget: string }
+      - { name: summary, label: One-line summary, widget: string }
+      - { name: description, label: Longer description, widget: text, required: false }
+      - { name: year, label: Year, widget: number, value_type: int, default: 2026 }
+      - { name: status, label: Status, widget: select, default: building,
+          options: [{ label: Live, value: live }, { label: Building, value: building }, { label: Idea, value: idea }, { label: Archived, value: archived }] }
+      - { name: stack, label: Tech stack, widget: list, required: false }
+      - { name: tag, label: 'Telegram hashtag for its dev log (without the #)', widget: string, required: false,
+          hint: 'Posts in Altair Lab with this hashtag appear on the project page.' }
+      - { name: url, label: Website, widget: string, required: false }
+      - { name: repo, label: Source code, widget: string, required: false }
+      - { name: highlights, label: Highlights, widget: list, required: false }
+      - { name: featured, label: Feature on home page, widget: boolean, default: false, required: false }
+      - { name: accent, label: Accent colour, widget: color, required: false }
+
+  - name: achievements
+    label: Achievements
+    label_singular: Achievement
+    icon: emoji_events
+    folder: src/data/achievements
+    format: yaml
+    extension: yaml
+    create: true
+    identifier_field: title
+    slug: '{{slug}}'
+    summary: '{{title}} — {{org}}'
+    sortable_fields: { fields: [date, title], default: { field: date, direction: descending } }
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: org, label: Organisation, widget: string }
+      - { name: date, label: Date, widget: datetime, type: date }
+      - { name: kind, label: Kind, widget: select, default: certificate,
+          options: [award, certificate, competition, milestone, publication] }
+      - { name: description, label: Description, widget: text, required: false }
+      - { name: url, label: Link to credential, widget: string, required: false }
+
+  - name: games
+    label: Games
+    label_singular: Game
+    icon: sports_esports
+    folder: src/data/games
+    format: yaml
+    extension: yaml
+    create: true
+    identifier_field: title
+    slug: '{{slug}}'
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: platform, label: Platform, widget: string }
+      - { name: status, label: Status, widget: select, default: finished,
+          options: [{ label: Playing now, value: playing }, { label: Finished, value: finished }, { label: Forever game, value: forever }, { label: Backlog, value: backlog }] }
+      - { name: year, label: Year played, widget: number, value_type: int, required: false }
+      - { name: hours, label: Hours, widget: number, value_type: int, required: false }
+      - { name: rating, label: 'Rating (1–5)', widget: number, value_type: int, min: 1, max: 5, required: false }
+      - { name: note, label: Note, widget: text, required: false }
+      - { name: color, label: Card colour, widget: color, required: false }
+
+  - name: learning
+    label: Learning
+    label_singular: Course
+    icon: school
+    folder: src/data/learning
+    format: yaml
+    extension: yaml
+    create: true
+    identifier_field: title
+    slug: '{{slug}}'
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: provider, label: Provider, widget: string }
+      - { name: status, label: Status, widget: select, default: in-progress,
+          options: [{ label: In progress, value: in-progress }, { label: Planned, value: planned }, { label: Done, value: done }] }
+      - { name: progress, label: 'Progress (%)', widget: number, value_type: int, min: 0, max: 100, required: false }
+      - { name: date, label: Completed on, widget: datetime, type: date, required: false }
+      - { name: url, label: Link, widget: string, required: false }
+      - { name: note, label: Note, widget: text, required: false }
+
+  - name: timeline
+    label: Life timeline
+    label_singular: Milestone
+    icon: timeline
+    folder: src/data/timeline
+    format: yaml
+    extension: yaml
+    create: true
+    identifier_field: title
+    slug: '{{year}}-{{slug}}'
+    summary: '{{year}} · {{title}}'
+    fields:
+      - { name: year, label: Year, widget: string }
+      - { name: title, label: Title, widget: string }
+      - { name: text, label: What happened, widget: text }
+      - { name: kind, label: Kind, widget: select, default: life, options: [life, education, work, project] }
+
+  - name: uses
+    label: 'Uses (gear & tools)'
+    label_singular: Item
+    icon: build
+    folder: src/data/uses
+    format: yaml
+    extension: yaml
+    create: true
+    identifier_field: name
+    slug: '{{slug}}'
+    summary: '{{group}} · {{name}}'
+    view_groups: { groups: [{ name: group, label: Group, field: group }], default: group }
+    fields:
+      - { name: group, label: Group, widget: string, hint: 'e.g. Hardware, Software, Photography' }
+      - { name: name, label: Name, widget: string }
+      - { name: note, label: Note, widget: string, required: false }
+      - { name: url, label: Link, widget: string, required: false }
+
+  # ── Pages ────────────────────────────────────────────────────────────────
+  - name: pages
+    label: Pages
+    icon: description
+    files:
+      - name: now
+        label: Now (and the “Currently” box on the home page)
+        file: src/content/pages/now.md
+        fields:
+          - { name: reading, label: Currently reading, widget: string, required: false }
+          - { name: building, label: Currently building, widget: string, required: false }
+          - { name: playing, label: Currently playing, widget: string, required: false }
+          - { name: learning, label: Currently learning, widget: string, required: false }
+          - { name: updated, label: Last updated, widget: datetime, type: date, default: '{{now}}' }
+          - { name: body, label: The /now page, widget: markdown }
+      - name: about
+        label: About me
+        file: src/content/pages/about.md
+        fields:
+          - { name: title, label: 'Headline (*stars* make words glow)', widget: string }
+          - { name: body, label: Your story, widget: markdown }

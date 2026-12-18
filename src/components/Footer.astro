@@ -1,0 +1,105 @@
+---
+import { site, socials, channels, channelUrl } from '../site.config';
+import { channelPosts, splitQuote, isQuote } from '../lib/content';
+import Icon from './Icon.astro';
+
+const quotes = (await channelPosts('quotes')).filter((q) => isQuote(q.text)).map((q) => splitQuote(q.text)).filter((q) => q.text.length < 220);
+const year = new Date().getFullYear();
+const tgLinks = Object.entries(channels).map(([key, c]) => ({
+  key, title: c.title, url: channelUrl(c) || null,
+}));
+---
+<footer class="ftr">
+  <div class="wrap">
+    <div class="quote" data-quotes={JSON.stringify(quotes)}>
+      <span class="kicker">Lines worth keeping</span>
+      <blockquote class="display"><span data-q-text>{quotes[0]?.text}</span></blockquote>
+      <cite data-q-author>{quotes[0]?.author}</cite>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="cols">
+      <div class="col big">
+        <a href="/" class="sig display">{site.brand}<span class="grad">.</span></a>
+        <p class="motto display"><em>{site.motto}</em></p>
+        <p class="muted">{site.role}<br />{site.location}</p>
+        <div class="socials">
+          {socials.filter((s) => s.url).map((s) => (
+            <a href={s.url} aria-label={s.label} target="_blank" rel="me noopener"><Icon name={s.id} size={17} /></a>
+          ))}
+        </div>
+      </div>
+      <div class="col">
+        <h4>Channels</h4>
+        {tgLinks.map((c) => c.url
+          ? <a href={c.url} target="_blank" rel="noopener">{c.title}</a>
+          : <span class="faint">{c.title}</span>)}
+      </div>
+      <div class="col">
+        <h4>Explore</h4>
+        <a href="/writing">Writing</a><a href="/daily">Daily</a><a href="/projects">Projects</a>
+        <a href="/books">Books</a><a href="/photos">Photos</a><a href="/achievements">Achievements</a>
+      </div>
+      <div class="col">
+        <h4>Slash pages</h4>
+        <a href="/now">/now</a><a href="/uses">/uses</a><a href="/links">/links</a>
+        <a href="/colophon">/colophon</a><a href="/rss.xml">/rss</a>
+      </div>
+    </div>
+
+    <div class="base">
+      <span>© {year} {site.fullName} · {site.handle}. Written under the same sky as you.</span>
+      <span class="mono faint">α Aql · RA 19h 50m 47s · Dec +08° 52′ 06″</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr { position: relative; z-index: 1; padding: 80px 0 40px; margin-top: 60px; }
+  .quote { max-width: 860px; margin: 0 auto 80px; text-align: center; }
+  .quote blockquote { margin: 22px 0 16px; font-size: clamp(1.8rem, 4.2vw, 3rem); line-height: 1.15; transition: opacity .6s var(--ease), filter .6s; }
+  .quote blockquote::before { content: '“'; color: var(--accent); }
+  .quote blockquote::after { content: '”'; color: var(--accent); }
+  .quote cite { font-style: normal; color: var(--text-3); font-size: 14px; letter-spacing: .04em; transition: opacity .6s; }
+  .quote cite:not(:empty)::before { content: '— '; }
+  .quote.fade blockquote, .quote.fade cite { opacity: 0; filter: blur(4px); }
+
+  .cols { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; padding: 56px 0; }
+  .col { display: flex; flex-direction: column; gap: 9px; font-size: 14.5px; }
+  .col a { color: var(--text-2); width: fit-content; transition: color .2s; }
+  .col a:hover { color: var(--text); }
+  .col h4 { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); margin-bottom: 6px; }
+  .sig { font-size: 54px; line-height: 1; }
+  .big p { margin: 6px 0 14px; font-size: 14.5px; }
+  .big p.motto { font-size: 1.25rem; color: var(--accent-2); margin: 2px 0 8px; }
+  .socials { display: flex; gap: 6px; flex-wrap: wrap; }
+  .socials a {
+    width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--border);
+    color: var(--text-2); transition: all .3s var(--ease);
+  }
+  .socials a:hover { color: var(--text); border-color: rgb(var(--accent-rgb) / .5); transform: translateY(-3px); box-shadow: 0 10px 30px -10px rgb(var(--accent-rgb) / .5); }
+  .base { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-3); padding-top: 24px; border-top: 1px solid var(--border); }
+  @media (max-width: 760px) {
+    .cols { grid-template-columns: 1fr 1fr; }
+    .big { grid-column: 1 / -1; }
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const box = document.querySelector<HTMLElement>('.ftr .quote');
+    if (!box) return;
+    const quotes: { text: string; author: string }[] = JSON.parse(box.dataset.quotes || '[]');
+    if (quotes.length < 2) return;
+    const t = box.querySelector('[data-q-text]')!, a = box.querySelector('[data-q-author]')!;
+    const show = (i: number) => { t.textContent = quotes[i].text; a.textContent = quotes[i].author; };
+    let i = Math.floor(Math.random() * quotes.length);
+    show(i);
+    const timer = setInterval(() => {
+      if (!document.body.contains(box)) return clearInterval(timer);
+      box.classList.add('fade');
+      setTimeout(() => { i = (i + 1) % quotes.length; show(i); box.classList.remove('fade'); }, 600);
+    }, 9000);
+  });
+</script>

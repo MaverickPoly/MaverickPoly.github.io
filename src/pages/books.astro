@@ -1,0 +1,168 @@
+---
+import Base from '../layouts/Base.astro';
+import BookCover from '../components/BookCover.astro';
+import Rating from '../components/Rating.astro';
+import PostCard from '../components/PostCard.astro';
+import Icon from '../components/Icon.astro';
+import { channels, channelUrl } from '../site.config';
+import { sortedBooks, fmtDate, channelPosts } from '../lib/content';
+
+const books = await sortedBooks();
+const libPosts = await channelPosts('library');
+const lib = channels.library;
+const read = books.filter((b) => b.status === 'read');
+const reading = books.filter((b) => b.status === 'reading');
+const pages = read.reduce((s, b) => s + (b.pages ?? 0), 0);
+const rated = read.filter((b) => b.rating);
+const avg = rated.length ? (rated.reduce((s, b) => s + b.rating!, 0) / rated.length).toFixed(1) : '—';
+const perYear = Object.entries(read.reduce<Record<string, number>>((a, b) => {
+  if (b.finished) { const y = String(b.finished.getUTCFullYear()); a[y] = (a[y] || 0) + 1; } return a;
+}, {})).sort(([a], [b]) => Number(a) - Number(b));
+const maxY = Math.max(1, ...perYear.map(([, n]) => n));
+const tags = [...new Set(books.flatMap((b) => b.tags))].sort();
+---
+<Base title="Books" description="Every book I've read, with ratings, notes and favourite lines.">
+  <div class="wrap">
+    <header class="page-head">
+      <span class="kicker reveal">The library</span>
+      <h1 class="reveal" style="--d:.08s">Books that <em class="grad">shaped</em> me.</h1>
+      <p class="reveal" style="--d:.16s">Every book I've finished, with a rating, a few honest sentences, and the line I didn't want to forget. Click a cover to open it.</p>
+    </header>
+
+    <div class="stats reveal">
+      <div><b class="display">{read.length}</b><span>books read</span></div>
+      <div><b class="display">{pages.toLocaleString('en-US')}</b><span>pages turned</span></div>
+      <div><b class="display">{avg}</b><span>average rating</span></div>
+      <div class="chart">
+        {perYear.map(([y, n]) => (
+          <div class="col"><i style={`--h:${(n / maxY) * 100}%`}><em>{n}</em></i><span class="mono">{y}</span></div>
+        ))}
+      </div>
+    </div>
+
+    {reading.length > 0 && (
+      <section class="now reveal">
+        {reading.map((b) => (
+          <div class="now-card card">
+            <div class="now-cover"><BookCover title={b.title} author={b.author} color={b.color} cover={b.cover} /></div>
+            <div>
+              <span class="kicker">On the nightstand</span>
+              <h2 class="display">{b.title}</h2>
+              <p class="muted">{b.author}</p>
+            </div>
+          </div>
+        ))}
+      </section>
+    )}
+
+    <div class="filters reveal" data-filters="#shelf">
+      <button class="filter" data-filter="all" aria-pressed="true">All</button>
+      <button class="filter" data-filter="read" aria-pressed="false">Read</button>
+      <button class="filter" data-filter="want" aria-pressed="false">Want to read</button>
+      {tags.map((t) => <button class="filter" data-filter={t} aria-pressed="false">{t}</button>)}
+    </div>
+
+    <div id="shelf" class="shelf">
+      {books.map((b, i) => (
+        <button class="bk reveal" id={b.id} style={`--d:${(i % 6) * 0.05}s`} data-tags={[b.status, ...b.tags].join(' ')} data-book={b.id}>
+          <div class="cv"><BookCover title={b.title} author={b.author} color={b.color} cover={b.cover} /></div>
+          <span class="bt">{b.title}</span>
+          <span class="ba">{b.author}</span>
+          {b.status === 'want' ? <span class="chip">want to read</span> : <Rating value={b.rating} />}
+        </button>
+      ))}
+    </div>
+
+    {libPosts.length > 0 && (
+      <section class="section">
+        <div class="section-head">
+          <div><span class="kicker">Books & papers</span><h2>From <em class="grad">{lib.title}</em></h2></div>
+          {channelUrl(lib) && <a href={channelUrl(lib)} class="link-arrow" target="_blank" rel="noopener"><Icon name="telegram" size={14} /> Join the channel</a>}
+        </div>
+        <div class="grid grid-3">{libPosts.slice(0, 6).map((p, i) => <div class="reveal" style={`--d:${(i % 3) * 0.06}s`}><PostCard post={p} /></div>)}</div>
+      </section>
+    )}
+  </div>
+
+  <dialog class="bd" data-book-dialog>
+    {books.map((b) => (
+      <article data-for={b.id} hidden>
+        <div class="bd-cover"><BookCover title={b.title} author={b.author} color={b.color} cover={b.cover} /></div>
+        <div class="bd-body">
+          <h2 class="display">{b.title}</h2>
+          <p class="muted">{b.author}</p>
+          <div class="bd-meta">
+            <Rating value={b.rating} />
+            {b.finished && <span class="chip">Finished {fmtDate(b.finished, { month: 'short', year: 'numeric' })}</span>}
+            {b.pages && <span class="chip">{b.pages} pages</span>}
+          </div>
+          {b.review && <p class="rev">{b.review}</p>}
+          {b.quote && <blockquote class="display">“{b.quote}”</blockquote>}
+          {!b.review && !b.quote && <p class="faint">No notes yet.</p>}
+        </div>
+      </article>
+    ))}
+    <form method="dialog"><button class="x" aria-label="Close">✕</button></form>
+  </dialog>
+</Base>
+
+<style>
+  .stats { display: grid; grid-template-columns: repeat(3, auto) 1fr; gap: 50px; align-items: end; padding: 30px 0 50px; border-bottom: 1px solid var(--border); margin-bottom: 50px; }
+  .stats > div:not(.chart) { display: flex; flex-direction: column; }
+  .stats b { font-size: clamp(2.6rem, 5vw, 3.8rem); line-height: 1; }
+  .stats span { font-size: 13px; color: var(--text-3); font-family: var(--font-mono); }
+  .chart { display: flex; gap: 10px; align-items: end; justify-content: end; height: 110px; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: end; }
+  .col i { width: 30px; height: var(--h); min-height: 6px; border-radius: 6px 6px 2px 2px; background: linear-gradient(var(--accent), rgb(var(--accent-rgb) / .2)); position: relative; }
+  .col em { position: absolute; top: -20px; left: 0; right: 0; text-align: center; font-style: normal; font-size: 12px; color: var(--text-2); }
+  .col span { font-size: 11px; }
+
+  .now { margin-bottom: 50px; }
+  .now-card { display: flex; gap: 30px; align-items: center; padding: 30px; }
+  .now-cover { width: 120px; flex: none; transform: rotate(-5deg); }
+  .now h2 { font-size: clamp(2rem, 4vw, 3rem); margin-top: 10px; }
+  .now p { margin: 6px 0 0; }
+
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 40px 26px; }
+  .bk { text-align: left; display: flex; flex-direction: column; gap: 4px; perspective: 900px; }
+  .cv { margin-bottom: 12px; transition: transform .7s var(--ease); transform-style: preserve-3d; }
+  .bk:hover .cv { transform: rotateY(-22deg) rotateX(4deg) translateY(-8px); }
+  .bk:hover .cv :global(.book) { box-shadow: 18px 26px 40px -12px rgba(0,0,0,.75), 0 0 0 1px rgb(var(--accent-rgb) / .2); }
+  .bt { font-weight: 500; font-size: 14.5px; line-height: 1.3; }
+  .ba { font-size: 13px; color: var(--text-3); margin-bottom: 4px; }
+
+  .bd { width: min(760px, calc(100% - 32px)); padding: 0; border: 1px solid var(--border-strong); border-radius: 24px; background: var(--bg-2); color: var(--text); box-shadow: 0 50px 120px -20px rgba(0,0,0,.8); }
+  .bd::backdrop { background: rgb(2 3 10 / .6); backdrop-filter: blur(8px); }
+  .bd[open] { animation: pop .45s var(--ease); }
+  @keyframes pop { from { opacity: 0; transform: translateY(20px) scale(.96); } }
+  .bd article { display: grid; grid-template-columns: 220px 1fr; gap: 34px; padding: 36px; }
+  .bd-cover { transform: rotate(-3deg); }
+  .bd h2 { font-size: 2.4rem; }
+  .bd-body > p { margin: 6px 0 16px; }
+  .bd-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .rev { font-size: 16.5px; line-height: 1.65; margin: 22px 0 0; }
+  blockquote { margin: 22px 0 0; padding-left: 18px; border-left: 2px solid var(--accent); font-size: 1.5rem; line-height: 1.3; }
+  .x { position: absolute; top: 14px; right: 16px; width: 36px; height: 36px; border-radius: 50%; color: var(--text-2); }
+  .x:hover { background: var(--surface-2); color: var(--text); }
+  @media (max-width: 760px) {
+    .stats { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .chart { grid-column: 1 / -1; justify-content: start; }
+    .bd article { grid-template-columns: 1fr; }
+    .bd-cover { width: 140px; }
+    .shelf { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 30px 18px; }
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const dlg = document.querySelector<HTMLDialogElement>('[data-book-dialog]');
+    if (!dlg) return;
+    document.querySelectorAll<HTMLElement>('[data-book]').forEach((b) => b.addEventListener('click', () => {
+      dlg.querySelectorAll<HTMLElement>('[data-for]').forEach((a) => (a.hidden = a.dataset.for !== b.dataset.book));
+      dlg.showModal();
+    }));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    const hash = location.hash.slice(1);
+    if (hash) document.getElementById(hash)?.scrollIntoView({ block: 'center' });
+  });
+</script>

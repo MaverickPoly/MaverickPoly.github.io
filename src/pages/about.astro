@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { getCollection, getEntry, render } from 'astro:content';
+import { getNow } from '../lib/content';
+import { site, socials } from '../site.config';
+
+const now = await getNow();
+const about = await getEntry('pages', 'about');
+const { Content: AboutText } = about ? await render(about) : { Content: null };
+const aboutTitle = about?.data.title ?? 'About me';
+const timeline = (await getCollection('timeline')).map((t) => t.data).sort((a, b) => Number(b.year) - Number(a.year));
+const facts = [
+  { k: 'Based in', v: site.location },
+  { k: 'Reading', v: now.reading },
+  { k: 'Building', v: now.building },
+  { k: 'Learning', v: now.learning },
+];
+---
+<Base title="About" description={`About ${site.fullName}.`}>
+  <div class="wrap">
+    <section class="intro">
+      <div class="photo reveal">
+        <img src={site.avatar} alt={site.fullName} />
+        <span class="ring" aria-hidden="true"></span>
+      </div>
+      <div class="txt">
+        <span class="kicker reveal">About</span>
+        <h1 class="display reveal" style="--d:.08s" set:html={aboutTitle.replace(/\*(.+?)\*/g, '<em class="grad">$1</em>')} />
+        <div class="bio reveal" style="--d:.16s">{AboutText && <AboutText />}</div>
+        <dl class="facts reveal" style="--d:.24s">
+          {facts.map((f) => <div><dt class="mono">{f.k}</dt><dd>{f.v}</dd></div>)}
+        </dl>
+        <div class="soc reveal" style="--d:.3s">
+          {socials.filter((s) => s.url).map((s) => <a href={s.url} class="btn" target="_blank" rel="me noopener"><Icon name={s.id} size={16} /> {s.label}</a>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head reveal"><div><span class="kicker">The story so far</span><h2>A short <em class="grad">timeline</em></h2></div></div>
+      <ol class="tl">
+        {timeline.map((t, i) => (
+          <li class="reveal" style={`--d:${i * 0.05}s`}>
+            <span class="yr display">{t.year}</span>
+            <div class="ev">
+              <span class="chip">{t.kind}</span>
+              <h3>{t.title}</h3>
+              <p class="muted">{t.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .intro { display: grid; grid-template-columns: 380px 1fr; gap: 70px; padding-top: clamp(130px, 16vw, 180px); align-items: start; }
+  .photo { position: sticky; top: 120px; aspect-ratio: 4/5; border-radius: 28px; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; position: relative; z-index: 1; }
+  .ring { position: absolute; inset: -1px; border-radius: 29px; background: conic-gradient(from var(--a, 0deg), var(--accent), transparent 30%, var(--accent-2) 60%, transparent 80%, var(--accent)); filter: blur(18px); opacity: .55; animation: rot 8s linear infinite; }
+  @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  @keyframes rot { to { --a: 360deg; } }
+  h1 { font-size: clamp(2.8rem, 6.5vw, 5.2rem); margin: 18px 0 30px; }
+  .bio :global(p) { font-size: 1.18rem; line-height: 1.7; margin: 0 0 1.1em; color: var(--text-2); }
+  .bio :global(strong), .bio :global(b) { color: var(--text); font-weight: 500; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 34px 0; background: var(--border); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+  .facts div { background: var(--bg); padding: 16px 18px; }
+  dt { font-size: 11.5px; color: var(--text-3); text-transform: uppercase; letter-spacing: .1em; }
+  dd { margin: 4px 0 0; font-size: 15px; }
+  .soc { display: flex; flex-wrap: wrap; gap: 8px; }
+  .soc .btn { padding: 9px 16px; font-size: 14px; }
+
+  .tl { list-style: none; margin: 0; padding: 0; }
+  .tl li { display: grid; grid-template-columns: 200px 1fr; gap: 30px; padding: 30px 0; border-top: 1px solid var(--border); }
+  .yr { font-size: clamp(3rem, 7vw, 5rem); line-height: .9; color: transparent; -webkit-text-stroke: 1px var(--text-3); transition: color .5s, -webkit-text-stroke-color .5s; }
+  .tl li:hover .yr { color: var(--accent); -webkit-text-stroke-color: var(--accent); }
+  .ev h3 { font-size: 1.5rem; font-weight: 500; margin: 12px 0 6px; }
+  .ev p { margin: 0; max-width: 60ch; }
+  @media (max-width: 900px) {
+    .intro { grid-template-columns: 1fr; gap: 40px; }
+    .photo { position: relative; top: 0; max-width: 320px; }
+    .tl li { grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>

@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { channels, channelUrl } from '../site.config';
+import { channelPosts, fmtDate, isSample } from '../lib/content';
+
+const posts = await channelPosts('photos');
+const shots = posts.flatMap((p) => p.photos.map((src) => ({
+  src, date: fmtDate(p.date), caption: p.text.replace(/#[\p{L}\p{N}_]+/gu, '').trim(), tags: p.hashtags,
+})));
+const tags = [...new Set(shots.flatMap((s) => s.tags))].sort();
+const ch = channels.photos;
+---
+<Base title="Photos" description={ch.blurb}>
+  <div class="wrap">
+    <header class="page-head">
+      <span class="kicker reveal">{ch.title} · {shots.length} frames</span>
+      <h1 class="reveal" style="--d:.08s">Quiet <em class="grad">places</em>.</h1>
+      <p class="reveal" style="--d:.16s">Photos I take. They come straight from my Telegram photo channel. Click any frame to view it full screen, then use the arrow keys to move between them.</p>
+      {channelUrl(ch) && <a class="btn reveal" style="--d:.24s;margin-top:26px" href={channelUrl(ch)} target="_blank" rel="noopener"><Icon name="telegram" size={16} /> Join the channel</a>}
+    </header>
+
+    {isSample(posts) && <p class="sample-note">✦ These are generated placeholder landscapes. Your real photos replace them after the first sync.</p>}
+
+    {tags.length > 1 && (
+      <div class="filters reveal" data-filters="#gallery">
+        <button class="filter" data-filter="all" aria-pressed="true">All</button>
+        {tags.map((t) => <button class="filter" data-filter={t} aria-pressed="false">#{t}</button>)}
+      </div>
+    )}
+
+    <div id="gallery" class="masonry">
+      {shots.map((s, i) => (
+        <figure class="shot reveal" style={`--d:${(i % 3) * 0.07}s`} data-tags={s.tags.join(' ') || 'none'} data-i={i}>
+          <img src={s.src} alt={s.caption || 'Photo'} loading="lazy" />
+          <figcaption><span>{s.caption}</span><time class="mono">{s.date}</time></figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+
+  <div class="lb" data-lightbox hidden data-shots={JSON.stringify(shots)}>
+    <button class="lb-x" data-lb-close aria-label="Close"><Icon name="close" size={22} /></button>
+    <button class="lb-nav prev" data-lb-prev aria-label="Previous">←</button>
+    <figure>
+      <img alt="" />
+      <figcaption><span data-lb-cap></span><time class="mono" data-lb-date></time></figcaption>
+    </figure>
+    <button class="lb-nav next" data-lb-next aria-label="Next">→</button>
+  </div>
+</Base>
+
+<style>
+  .masonry { columns: 3 300px; column-gap: 16px; }
+  .shot { break-inside: avoid; margin: 0 0 16px; position: relative; border-radius: 14px; overflow: hidden; cursor: zoom-in; background: var(--surface); }
+  .shot img { width: 100%; height: auto; transition: transform 1.2s var(--ease), filter .6s; }
+  .shot:hover img { transform: scale(1.04); }
+  .shot figcaption { position: absolute; inset: auto 0 0 0; padding: 40px 16px 14px; display: flex; justify-content: space-between; align-items: end; gap: 12px; font-size: 13.5px; color: #fff;
+    background: linear-gradient(transparent, rgb(0 0 0 / .7)); opacity: 0; transform: translateY(10px); transition: all .5s var(--ease); }
+  .shot figcaption span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .shot figcaption time { font-size: 11px; opacity: .7; white-space: nowrap; }
+  .shot:hover figcaption { opacity: 1; transform: none; }
+
+  .lb { position: fixed; inset: 0; z-index: 120; background: rgb(2 3 8 / .94); backdrop-filter: blur(10px); display: grid; grid-template-columns: 70px 1fr 70px; align-items: center; animation: f .3s; }
+  @keyframes f { from { opacity: 0; } }
+  .lb figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; max-height: 92vh; }
+  .lb img { max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 8px; box-shadow: 0 40px 100px -20px #000; animation: z .5s var(--ease); }
+  @keyframes z { from { opacity: 0; transform: scale(.96); } }
+  .lb figcaption { color: #ddd; font-size: 15px; text-align: center; max-width: 640px; display: flex; flex-direction: column; gap: 4px; }
+  .lb time { font-size: 12px; color: #888; }
+  .lb-nav { font-size: 28px; color: #aaa; height: 100%; transition: color .2s; }
+  .lb-nav:hover { color: #fff; }
+  .lb-x { position: absolute; top: 18px; right: 18px; color: #ccc; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+  .lb-x:hover { background: rgb(255 255 255 / .1); }
+  @media (max-width: 600px) { .lb { grid-template-columns: 40px 1fr 40px; } }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const lb = document.querySelector<HTMLElement>('[data-lightbox]');
+    if (!lb) return;
+    const shots: { src: string; caption: string; date: string }[] = JSON.parse(lb.dataset.shots || '[]');
+    const img = lb.querySelector('img')!;
+    let i = 0;
+    const visible = () => [...document.querySelectorAll<HTMLElement>('.shot:not([hidden])')].map((el) => Number(el.dataset.i));
+    const show = (n: number) => {
+      i = n; const s = shots[i];
+      img.src = s.src; img.alt = s.caption;
+      img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
+      lb.querySelector('[data-lb-cap]')!.textContent = s.caption;
+      lb.querySelector('[data-lb-date]')!.textContent = s.date;
+    };
+    const step = (d: number) => { const v = visible(); const k = v.indexOf(i); show(v[(k + d + v.length) % v.length]); };
+    const close = () => { lb.hidden = true; document.body.style.overflow = ''; };
+    document.querySelectorAll<HTMLElement>('.shot').forEach((el) => el.addEventListener('click', () => {
+      show(Number(el.dataset.i)); lb.hidden = false; document.body.style.overflow = 'hidden';
+    }));
+    lb.querySelector('[data-lb-close]')!.addEventListener('click', close);
+    lb.querySelector('[data-lb-prev]')!.addEventListener('click', () => step(-1));
+    lb.querySelector('[data-lb-next]')!.addEventListener('click', () => step(1));
+    lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+    document.addEventListener('keydown', (e) => {
+      if (lb.hidden) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+    });
+  });
+</script>

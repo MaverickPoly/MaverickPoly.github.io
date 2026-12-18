@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { getCollection } from 'astro:content';
+import { fmtDate } from '../lib/content';
+
+const list = (await getCollection('achievements')).map((a) => ({ id: a.id, ...a.data })).sort((a, b) => b.date.valueOf() - a.date.valueOf());
+const kinds = [...new Set(list.map((a) => a.kind))];
+const icon: Record<string, string> = { award: 'trophy', certificate: 'cap', competition: 'star', milestone: 'sparkle', publication: 'book' };
+---
+<Base title="Achievements" description="Awards, certificates, competitions and milestones.">
+  <div class="wrap">
+    <header class="page-head">
+      <span class="kicker reveal">Achievements · {list.length}</span>
+      <h1 class="reveal" style="--d:.08s">Small <em class="grad">constellations</em>.</h1>
+      <p class="reveal" style="--d:.16s">Awards, certificates and milestones I'm proud of. Each one is a point of light; together they show the path so far.</p>
+    </header>
+
+    <div class="filters reveal" data-filters="#ach">
+      <button class="filter" data-filter="all" aria-pressed="true">All</button>
+      {kinds.map((k) => <button class="filter" data-filter={k} aria-pressed="false">{k[0].toUpperCase() + k.slice(1)}s</button>)}
+    </div>
+
+    <ol id="ach" class="tl">
+      {list.map((a, i) => (
+        <li class:list={['reveal', i % 2 ? 'r' : 'l']} data-tags={a.kind}>
+          <span class="star" aria-hidden="true"><Icon name={icon[a.kind]} size={16} /></span>
+          <div class="card box">
+            <div class="top mono"><span class="chip chip-warm">{a.kind}</span><time>{fmtDate(a.date, { month: 'long', year: 'numeric' })}</time></div>
+            <h3 class="display">{a.title}</h3>
+            <span class="org">{a.org}</span>
+            {a.description && <p class="muted">{a.description}</p>}
+            {a.url && <a href={a.url} class="link-arrow" target="_blank" rel="noopener">View credential ↗</a>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>
+
+<style>
+  .tl { list-style: none; padding: 0; margin: 0; position: relative; }
+  .tl::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: linear-gradient(transparent, var(--border-strong) 5%, var(--border-strong) 95%, transparent); }
+  .tl li { position: relative; width: 50%; padding: 0 44px 34px 0; }
+  .tl li.r { margin-left: 50%; padding: 0 0 34px 44px; }
+  .star { position: absolute; top: 22px; right: -17px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; z-index: 1;
+    background: var(--bg); border: 1px solid rgb(var(--accent-2-rgb) / .5); color: var(--accent-2); box-shadow: 0 0 24px -4px rgb(var(--accent-2-rgb) / .6); }
+  .r .star { right: auto; left: -17px; }
+  .box { padding: 22px 24px; }
+  .top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-3); }
+  h3 { font-size: 1.75rem; line-height: 1.1; margin: 14px 0 4px; }
+  .org { font-size: 14px; color: var(--text-2); }
+  .box p { margin: 10px 0 0; font-size: 14.5px; }
+  .box .link-arrow { margin-top: 12px; font-size: 13.5px; }
+  @media (max-width: 760px) {
+    .tl::before { left: 16px; }
+    .tl li, .tl li.r { width: 100%; margin: 0; padding: 0 0 24px 50px; }
+    .star, .r .star { left: -1px; right: auto; }
+  }
+</style>

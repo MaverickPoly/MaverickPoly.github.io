@@ -1,0 +1,89 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import { site } from '../site.config';
+import Starfield from '../components/Starfield.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+
+interface Props { title?: string; description?: string; image?: string; article?: boolean }
+const { title, description = site.description, image = '/og.png', article = false } = Astro.props;
+const fullTitle = title ? `${title} — ${site.brand}` : `${site.fullName} — ${site.brand}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.brand} — ${site.fullName}`} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#04050c" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+
+    <script is:inline>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+      document.addEventListener('astro:after-swap', () => {
+        try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+      });
+    </script>
+    <ClientRouter />
+  </head>
+  <body>
+    <a href="#main" class="visually-hidden">Skip to content</a>
+    <Starfield />
+    <Header />
+    <main id="main" data-pagefind-body>
+      <slot />
+    </main>
+    <Footer />
+    <CommandPalette />
+
+    <script>
+      // Reveal-on-scroll + cursor spotlight on cards. Re-run after every navigation.
+      function init() {
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+        document.querySelectorAll('.reveal:not(.in)').forEach((el) => io.observe(el));
+      }
+      document.addEventListener('astro:page-load', init);
+
+      // Generic filter bars: <div data-filters="#list"><button data-filter="all">…</div>, items carry data-tags="a b c"
+      document.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('[data-filter]');
+        if (!b) return;
+        const bar = b.closest<HTMLElement>('[data-filters]')!;
+        const target = document.querySelector(bar.dataset.filters!);
+        bar.querySelectorAll('[data-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        const v = b.dataset.filter!;
+        target?.querySelectorAll<HTMLElement>('[data-tags]').forEach((it) => {
+          it.hidden = !(v === 'all' || it.dataset.tags!.split(' ').includes(v));
+          if (!it.hidden) it.classList.add('in');
+        });
+      });
+      document.addEventListener('pointermove', (e) => {
+        const card = (e.target as HTMLElement).closest?.('.card') as HTMLElement | null;
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      }, { passive: true });
+    </script>
+  </body>
+</html>

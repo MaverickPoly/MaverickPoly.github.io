@@ -1,0 +1,165 @@
+---
+import { site } from '../site.config';
+import Icon from './Icon.astro';
+
+// The Aquila constellation (RA hours, Dec degrees, apparent magnitude)
+const raw = [
+  { id: 'alpha', name: 'Altair', ra: 19.846, dec: 8.87, mag: 0.76 },
+  { id: 'gamma', name: 'Tarazed', ra: 19.771, dec: 10.61, mag: 2.72 },
+  { id: 'beta', name: 'Alshain', ra: 19.922, dec: 6.41, mag: 3.71 },
+  { id: 'zeta', name: 'Okab', ra: 19.09, dec: 13.86, mag: 2.99 },
+  { id: 'eps', name: 'ε Aql', ra: 18.993, dec: 15.07, mag: 4.02 },
+  { id: 'delta', name: 'δ Aql', ra: 19.425, dec: 3.11, mag: 3.36 },
+  { id: 'lambda', name: 'Al Thalimain', ra: 19.104, dec: -4.88, mag: 3.43 },
+  { id: 'iota', name: 'ι Aql', ra: 19.612, dec: -1.29, mag: 4.36 },
+  { id: 'eta', name: 'η Aql', ra: 19.874, dec: 1.01, mag: 3.87 },
+  { id: 'theta', name: 'θ Aql', ra: 20.188, dec: -0.82, mag: 3.24 },
+];
+const edges = [
+  ['eps', 'zeta'], ['zeta', 'gamma'], ['gamma', 'alpha'], ['alpha', 'beta'],
+  ['alpha', 'delta'], ['delta', 'lambda'], ['delta', 'iota'], ['alpha', 'eta'], ['eta', 'theta'],
+];
+// Project onto a 600×600 box (east is left on a sky chart, so RA is flipped)
+const raMin = 18.95, raMax = 20.25, decMin = -6, decMax = 16.5;
+const stars = raw.map((s) => ({
+  ...s,
+  x: 40 + ((raMax - s.ra) / (raMax - raMin)) * 520,
+  y: 40 + ((decMax - s.dec) / (decMax - decMin)) * 520,
+  r: Math.max(2, 5.8 - s.mag * 0.95),
+}));
+const byId = Object.fromEntries(stars.map((s) => [s.id, s]));
+const altair = byId.alpha;
+---
+<section class="hero">
+  <div class="wrap grid">
+    <div class="copy">
+      <span class="kicker reveal">α Aquilae · 16.7 light-years away</span>
+      <h1 class="display reveal" style="--d:.1s">
+        Hi, I’m <em class="grad">{site.name}</em>.
+      </h1>
+      <p class="lead reveal" style="--d:.25s">{site.tagline}</p>
+      <div class="cta reveal" style="--d:.4s">
+        <a href="/writing" class="btn btn-primary">Read my writing <Icon name="arrow" /></a>
+        <a href="/about" class="btn">About me</a>
+      </div>
+      <p class="fact reveal" style="--d:.55s">
+        <span class="pulse" aria-hidden="true"></span>
+        <span>The light leaving Altair tonight reaches Earth in <b data-arrival>2043</b>.</span>
+      </p>
+    </div>
+
+    <div class="sky-chart" aria-label="The Aquila constellation, home of the star Altair" role="img">
+      <svg viewBox="0 0 600 600" class="chart">
+        <defs>
+          <radialGradient id="glow">
+            <stop offset="0" stop-color="#fff" stop-opacity="1" />
+            <stop offset=".25" stop-color="var(--accent)" stop-opacity=".55" />
+            <stop offset="1" stop-color="var(--accent)" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="spike" x1="0" x2="1">
+            <stop offset="0" stop-color="var(--accent)" stop-opacity="0" />
+            <stop offset=".5" stop-color="#fff" stop-opacity=".9" />
+            <stop offset="1" stop-color="var(--accent)" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+
+        <!-- coordinate rings -->
+        <g class="rings">
+          <circle cx={altair.x} cy={altair.y} r="110" />
+          <circle cx={altair.x} cy={altair.y} r="200" />
+          <circle cx={altair.x} cy={altair.y} r="290" />
+        </g>
+
+        <g class="lines">
+          {edges.map(([a, b], i) => {
+            const A = byId[a], B = byId[b];
+            const len = Math.hypot(B.x - A.x, B.y - A.y);
+            return <line x1={A.x} y1={A.y} x2={B.x} y2={B.y} style={`--len:${len};--i:${i}`} />;
+          })}
+        </g>
+
+        <g class="altair" transform={`translate(${altair.x} ${altair.y})`}>
+          <circle r="70" fill="url(#glow)" class="halo" />
+          <rect x="-90" y="-0.8" width="180" height="1.6" fill="url(#spike)" class="spk" />
+          <rect x="-0.8" y="-90" width="1.6" height="180" fill="url(#spike)" class="spk v" />
+          <circle r="5.5" fill="#fff" />
+        </g>
+
+        {stars.filter((s) => s.id !== 'alpha').map((s, i) => (
+          <g class="st" style={`--i:${i}`} tabindex="0">
+            <circle cx={s.x} cy={s.y} r={s.r * 3.2} class="hit" />
+            <circle cx={s.x} cy={s.y} r={s.r} class="dot" />
+            <text x={s.x + 12} y={s.y + 4}>{s.name}</text>
+          </g>
+        ))}
+        <text x={altair.x + 16} y={altair.y - 14} class="alabel">ALTAIR</text>
+      </svg>
+    </div>
+  </div>
+
+  <a href="#signal" class="scroll" aria-label="Scroll down">
+    <span></span>
+  </a>
+</section>
+
+<style>
+  .hero { min-height: 100svh; display: flex; align-items: center; padding: 120px 0 80px; position: relative; }
+  .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; }
+  h1 { font-size: clamp(3.6rem, 10vw, 8.4rem); margin: 22px 0 26px; }
+  h1 em { padding-right: .08em; margin-right: -.1em; }
+  .lead { font-size: clamp(1.08rem, 1.6vw, 1.25rem); color: var(--text-2); max-width: 540px; margin: 0 0 34px; line-height: 1.6; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .fact { margin: 44px 0 0; font-size: 13.5px; color: var(--text-3); display: flex; align-items: center; gap: 10px; }
+  .fact b { color: var(--accent-2); font-weight: 500; font-family: var(--font-mono); }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); position: relative; flex: none; }
+  .pulse::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid var(--accent-2); animation: ping 2.4s var(--ease) infinite; }
+  @keyframes ping { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+
+  .sky-chart { position: relative; aspect-ratio: 1; width: 100%; max-width: 620px; justify-self: end; }
+  .chart { width: 100%; height: 100%; overflow: visible; }
+  .rings circle { fill: none; stroke: var(--border); stroke-dasharray: 2 6; animation: spin 140s linear infinite; transform-origin: center; transform-box: fill-box; }
+  .rings circle:nth-child(2) { animation-direction: reverse; animation-duration: 200s; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .lines line {
+    stroke: rgb(var(--accent-rgb) / .45); stroke-width: 1; stroke-linecap: round;
+    stroke-dasharray: var(--len); stroke-dashoffset: var(--len);
+    animation: draw 1.4s var(--ease) forwards; animation-delay: calc(.9s + var(--i) * .16s);
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  .st { opacity: 0; animation: appear .9s var(--ease) forwards; animation-delay: calc(.3s + var(--i) * .09s); cursor: default; outline: none; }
+  @keyframes appear { from { opacity: 0; transform: scale(.2); } to { opacity: 1; } }
+  .st .dot { fill: rgb(var(--star)); transition: r .3s; filter: drop-shadow(0 0 4px rgb(var(--accent-rgb) / .8)); }
+  .st .hit { fill: transparent; }
+  .st text { font-family: var(--font-mono); font-size: 11px; fill: var(--text-2); opacity: 0; transition: opacity .3s; letter-spacing: .05em; }
+  .st:hover text, .st:focus text { opacity: 1; }
+  .st:hover .dot { filter: drop-shadow(0 0 10px var(--accent)); }
+
+  .altair { animation: appear 1.6s var(--ease) both; }
+  .halo { animation: breathe 5s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+  .spk { animation: twinkle 3.2s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+  .spk.v { animation-delay: -1.6s; }
+  @keyframes breathe { 50% { transform: scale(1.25); opacity: .75; } }
+  @keyframes twinkle { 50% { transform: scaleX(.55); opacity: .6; } }
+  .alabel { font-family: var(--font-mono); font-size: 11px; letter-spacing: .3em; fill: var(--accent); opacity: 0; animation: appear 1s 2.6s forwards; }
+  :global([data-theme='light']) .st .dot { filter: none; }
+
+  .scroll { position: absolute; bottom: 30px; left: 50%; translate: -50% 0; width: 24px; height: 38px; border: 1.5px solid var(--border-strong); border-radius: 14px; display: grid; justify-items: center; padding-top: 7px; }
+  .scroll span { width: 3px; height: 7px; border-radius: 2px; background: var(--text-2); animation: wheel 2s var(--ease) infinite; }
+  @keyframes wheel { from { transform: translateY(0); opacity: 1; } to { transform: translateY(12px); opacity: 0; } }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .sky-chart { position: absolute; inset: 70px -15% auto auto; width: 105%; max-width: none; opacity: .45; z-index: -1; pointer-events: none; }
+    .hero { align-items: flex-end; }
+    .scroll { display: none; }
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const el = document.querySelector('[data-arrival]');
+    if (el) el.textContent = String(new Date().getFullYear() + 17);
+  });
+</script>

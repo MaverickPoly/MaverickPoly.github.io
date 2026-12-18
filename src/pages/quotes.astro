@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { channels } from '../site.config';
+import { channelPosts, splitQuote, isSample, isQuote } from '../lib/content';
+
+const posts = (await channelPosts('quotes')).filter((p) => isQuote(p.text));
+const quotes = posts.map((p) => ({ ...splitQuote(p.text), id: p.msgId }));
+const ch = channels.quotes;
+---
+<Base title="Quotes" description={ch.blurb}>
+  <div class="wrap">
+    <header class="page-head">
+      <span class="kicker reveal">{ch.title} · {quotes.length} lines</span>
+      <h1 class="reveal" style="--d:.08s">Lines worth <em class="grad">keeping</em>.</h1>
+      <p class="reveal" style="--d:.16s">Sentences I came back to more than once. They're collected in {ch.title}, and a random one shows at the bottom of every page.</p>
+      <button class="btn reveal" style="--d:.24s;margin-top:26px" data-shuffle><Icon name="sparkle" size={16} /> Show me a random one</button>
+    </header>
+
+    {isSample(posts) && <p class="sample-note">✦ Sample quotes. Real ones appear once the channel is public and synced.</p>}
+
+    <div class="qs">
+      {quotes.map((q, i) => (
+        <figure class="q card reveal" style={`--d:${(i % 3) * 0.06}s`} data-q>
+          <blockquote class="display">{q.text}</blockquote>
+          {q.author && <figcaption>— {q.author}</figcaption>}
+          <button class="copy" data-copy={`${q.text}${q.author ? ' — ' + q.author : ''}`} aria-label="Copy quote">Copy</button>
+        </figure>
+      ))}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .qs { columns: 3 300px; column-gap: 16px; }
+  .q { break-inside: avoid; margin: 0 0 16px; padding: 30px 28px 24px; }
+  .q::marker { display: none; }
+  blockquote { margin: 0; font-size: 1.65rem; line-height: 1.22; }
+  blockquote::before { content: '“'; display: block; font-size: 3.4rem; line-height: .6; color: var(--accent); margin-bottom: 8px; }
+  figcaption { margin-top: 18px; font-size: 14px; color: var(--text-2); }
+  .copy { position: absolute; top: 16px; right: 16px; font-size: 12px; font-family: var(--font-mono); color: var(--text-3); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); opacity: 0; transition: opacity .3s; }
+  .q:hover .copy { opacity: 1; }
+  .copy:hover { color: var(--text); }
+  .q.flash { animation: flash 1.6s var(--ease); }
+  @keyframes flash { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 2px var(--accent), 0 0 60px -10px var(--accent); transform: scale(1.02); } }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => b.addEventListener('click', () => {
+      navigator.clipboard?.writeText(b.dataset.copy!); b.textContent = 'Copied ✓'; setTimeout(() => (b.textContent = 'Copy'), 1500);
+    }));
+    document.querySelector('[data-shuffle]')?.addEventListener('click', () => {
+      const qs = [...document.querySelectorAll<HTMLElement>('[data-q]')];
+      const q = qs[Math.floor(Math.random() * qs.length)];
+      q.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      q.classList.remove('flash'); void q.offsetWidth; q.classList.add('flash');
+    });
+  });
+</script>
