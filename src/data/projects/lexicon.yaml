@@ -1,9 +1,0 @@
-title: Lexicon
-summary: Spaced-repetition vocabulary trainer built from words you actually meet while reading.
-year: 2026
-status: idea
-stack:
-  - TypeScript
-  - IndexedDB
-tag: lexicon
-accent: "#c3a6ff"
