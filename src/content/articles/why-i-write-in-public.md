@@ -9,7 +9,7 @@ featured: true
 
 For years I kept everything in private notes. Thousands of them. Ideas, book highlights, half-finished arguments with myself. Almost none of them ever became anything.
 
-Then I started a small Telegram channel and promised myself one thing: **write something every day, even if it's short.**
+Then I started posting in public and promised myself one thing: **write something every day, even if it's short.**
 
 ## Writing is thinking, made visible
 
@@ -21,7 +21,7 @@ That shift alone was worth it. My ideas got clearer because I had to make them c
 
 ## The compound interest of small posts
 
-One post is nothing. Three hundred posts are a map of how your mind changed over a year. Reading my own channel from the beginning is one of the strangest and most useful things I do.
+One post is nothing. Three hundred posts are a map of how your mind changed over a year. Reading my own notes from the beginning is one of the strangest and most useful things I do.
 
 - I can see which ideas kept coming back.
 - I can see which ones I abandoned, and why.
@@ -29,7 +29,7 @@ One post is nothing. Three hundred posts are a map of how your mind changed over
 
 ## Why this site exists
 
-Telegram is wonderful for writing, but terrible for *finding* things. So this site is the archive: every post, organised, searchable, and kept forever. The channel is where I think out loud; this is where those thoughts live.
+Feeds are wonderful for writing, but terrible for *finding* things. So this site is the archive: every note, organised, searchable, and kept forever.
 
 ---
 

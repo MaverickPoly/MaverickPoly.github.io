@@ -1,24 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
 import Rating from '../components/Rating.astro';
-import PostCard from '../components/PostCard.astro';
 import Icon from '../components/Icon.astro';
 import { getCollection } from 'astro:content';
-import { channels, channelUrl } from '../site.config';
-import { channelPosts, hueColor } from '../lib/content';
+import { hueColor } from '../lib/content';
 
 const games = (await getCollection('games')).map((g) => ({ id: g.id, ...g.data }));
 const order = { playing: 0, forever: 1, finished: 2, backlog: 3 } as const;
 games.sort((a, b) => order[a.status] - order[b.status] || (b.year ?? 0) - (a.year ?? 0));
 const hours = games.reduce((s, g) => s + (g.hours ?? 0), 0);
-const posts = await channelPosts('gaming');
 const label = { playing: 'Now playing', forever: 'Forever game', finished: 'Finished', backlog: 'Backlog' };
-const ch = channels.gaming;
 ---
-<Base title="Play" description={ch.blurb}>
+<Base title="Play" description="Games I play, have played, and keep meaning to play.">
   <div class="wrap">
     <header class="page-head">
-      <span class="kicker reveal">{ch.title} · {hours} hours logged</span>
+      <span class="kicker reveal">{hours} hours logged</span>
       <h1 class="reveal" style="--d:.08s">Press <em class="grad">start</em>.</h1>
       <p class="reveal" style="--d:.16s">Games I play, have played, and keep meaning to play. I think the best ones respect your time and stay with you for years.</p>
     </header>
@@ -42,16 +38,6 @@ const ch = channels.gaming;
         </article>
       ))}
     </div>
-
-    {posts.length > 0 && (
-      <section class="section">
-        <div class="section-head">
-          <div><span class="kicker">From the channel</span><h2>{ch.title}</h2></div>
-          {channelUrl(ch) && <a href={channelUrl(ch)} class="link-arrow" target="_blank" rel="noopener"><Icon name="telegram" size={14} /> Join the channel</a>}
-        </div>
-        <div class="grid grid-2">{posts.slice(0, 6).map((p) => <div class="reveal"><PostCard post={p} /></div>)}</div>
-      </section>
-    )}
   </div>
 </Base>
 

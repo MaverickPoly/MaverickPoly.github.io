@@ -29,11 +29,11 @@ slug:
   clean_accents: true
 
 collections:
-  # ── Things that show up in the feeds, next to Telegram posts ─────────────
+  # ── Daily notes, photos, quotes and articles ──────────────────────────────
   - name: notes
     label: Daily notes
     label_singular: Daily note
-    description: Short notes written here instead of Telegram. They appear in Altair Daily on the site, mixed in by date.
+    description: Short notes for the Daily page, newest first.
     icon: edit_note
     folder: src/content/notes
     create: true
@@ -42,14 +42,14 @@ collections:
     sortable_fields: { fields: [date], default: { field: date, direction: descending } }
     fields:
       - { name: date, label: Date, widget: datetime, default: '{{now}}' }
-      - { name: body, label: Note, widget: markdown, hint: 'Write freely. #hashtags work like in Telegram.' }
+      - { name: body, label: Note, widget: markdown, hint: 'Write freely. #hashtags become filters on the Daily page.' }
       - { name: photos, label: Photos, widget: image, multiple: true, required: false }
       - { name: tags, label: Extra tags, widget: list, required: false }
 
   - name: shots
     label: Photos
     label_singular: Photo
-    description: Photos added here appear in the gallery alongside Polymath Captures.
+    description: Photos for the gallery on the Photos page.
     icon: photo_camera
     folder: src/data/shots
     format: yaml
@@ -63,6 +63,23 @@ collections:
       - { name: caption, label: Caption, widget: string, required: false }
       - { name: date, label: Date, widget: datetime, type: date, default: '{{now}}' }
       - { name: tags, label: Tags, widget: list, required: false }
+
+  - name: quotes
+    label: Quotes
+    label_singular: Quote
+    description: Lines worth keeping. They fill the Quotes page, and a random one shows at the bottom of every page.
+    icon: format_quote
+    folder: src/data/quotes
+    format: yaml
+    extension: yaml
+    create: true
+    identifier_field: text
+    slug: '{{slug}}'
+    summary: '“{{text | truncate(60)}}” — {{author}}'
+    fields:
+      - { name: text, label: Quote, widget: text }
+      - { name: author, label: Author, widget: string, required: false }
+      - { name: source, label: 'Source (book, talk…)', widget: string, required: false }
 
   - name: articles
     label: Articles
@@ -131,8 +148,6 @@ collections:
       - { name: status, label: Status, widget: select, default: building,
           options: [{ label: Live, value: live }, { label: Building, value: building }, { label: Idea, value: idea }, { label: Archived, value: archived }] }
       - { name: stack, label: Tech stack, widget: list, required: false }
-      - { name: tag, label: 'Telegram hashtag for its dev log (without the #)', widget: string, required: false,
-          hint: 'Posts in Altair Lab with this hashtag appear on the project page.' }
       - { name: url, label: Website, widget: string, required: false }
       - { name: repo, label: Source code, widget: string, required: false }
       - { name: highlights, label: Highlights, widget: list, required: false }

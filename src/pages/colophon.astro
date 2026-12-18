@@ -9,13 +9,14 @@ import Base from '../layouts/Base.astro';
     </header>
     <div class="prose reveal" style="--d:.15s">
       <p>This site is fully static. There's no server and no database, and it costs nothing to run. Every page is plain HTML generated at build time.</p>
-      <h2>Telegram first</h2>
-      <p>I write first in my Telegram channels. Every night a GitHub Action reads each public channel's web preview, saves new posts and photos into the repository as plain files, then rebuilds and redeploys the site. Hashtags connect posts to the right page: <code>#orbit</code> in my IT channel becomes a dev-log entry on the Orbit project page.</p>
+      <h2>Plain files, edited anywhere</h2>
+      <p>Every note, book, project and quote is a small text file in a Git repository. I add and edit them from a little admin panel at <code>/admin</code> that runs in the browser and saves straight to GitHub. Each save triggers a rebuild, and about a minute later it's live.</p>
       <h2>Stack</h2>
       <ul>
         <li><a href="https://astro.build" target="_blank" rel="noopener">Astro</a>, with content collections for every kind of content</li>
         <li><a href="https://pagefind.app" target="_blank" rel="noopener">Pagefind</a> for full-text search in the ⌘K palette, with no server</li>
-        <li>GitHub Actions for the nightly sync and deploy</li>
+        <li><a href="https://sveltiacms.app" target="_blank" rel="noopener">Sveltia CMS</a> for the admin panel, with GitHub as its database</li>
+        <li>GitHub Actions and GitHub Pages to build and host it</li>
         <li>No CSS framework, just a small hand-written design system</li>
       </ul>
       <h2>Type & colour</h2>

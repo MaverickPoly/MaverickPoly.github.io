@@ -1,11 +1,11 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
-import { channelPosts } from '../lib/content';
+import { dailyNotes } from '../lib/content';
 import { site } from '../site.config';
 
 export async function GET(context) {
   const articles = await getCollection('articles', ({ data }) => !data.draft);
-  const daily = await channelPosts('daily');
+  const daily = await dailyNotes();
   const items = [
     ...articles.map((a) => ({ title: a.data.title, description: a.data.description ?? '', pubDate: a.data.date, link: `/writing/${a.id}/` })),
     ...daily.map((d) => ({

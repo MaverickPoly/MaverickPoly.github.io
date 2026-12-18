@@ -1,26 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { channels, channelUrl } from '../site.config';
-import { channelPosts, fmtDate, isSample } from '../lib/content';
+import { photoPosts, fmtDate } from '../lib/content';
 
-const posts = await channelPosts('photos');
+const posts = await photoPosts();
 const shots = posts.flatMap((p) => p.photos.map((src) => ({
   src, date: fmtDate(p.date), caption: p.text.replace(/#[\p{L}\p{N}_]+/gu, '').trim(), tags: p.hashtags,
 })));
 const tags = [...new Set(shots.flatMap((s) => s.tags))].sort();
-const ch = channels.photos;
 ---
-<Base title="Photos" description={ch.blurb}>
+<Base title="Photos" description="Pictures I take.">
   <div class="wrap">
     <header class="page-head">
-      <span class="kicker reveal">{ch.title} · {shots.length} frames</span>
+      <span class="kicker reveal">{shots.length} {shots.length === 1 ? 'frame' : 'frames'}</span>
       <h1 class="reveal" style="--d:.08s">Quiet <em class="grad">places</em>.</h1>
-      <p class="reveal" style="--d:.16s">Photos I take. They come straight from my Telegram photo channel. Click any frame to view it full screen, then use the arrow keys to move between them.</p>
-      {channelUrl(ch) && <a class="btn reveal" style="--d:.24s;margin-top:26px" href={channelUrl(ch)} target="_blank" rel="noopener"><Icon name="telegram" size={16} /> Join the channel</a>}
+      <p class="reveal" style="--d:.16s">Photos I take. Click any frame to view it full screen, then use the arrow keys to move between them.</p>
     </header>
 
-    {isSample(posts) && <p class="sample-note">✦ These are generated placeholder landscapes. Your real photos replace them after the first sync.</p>}
+    {shots.length === 0 && <p class="empty reveal">No photos yet. The first frames are coming soon.</p>}
 
     {tags.length > 1 && (
       <div class="filters reveal" data-filters="#gallery">

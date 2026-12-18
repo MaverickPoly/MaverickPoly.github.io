@@ -1,13 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
-import PostCard from '../../components/PostCard.astro';
-import { channels, channelUrl } from '../../site.config';
-import { allArticles, fmtDate, readingTime, channelPosts, isQuote } from '../../lib/content';
+import { allArticles, fmtDate, readingTime } from '../../lib/content';
 
 const articles = await allArticles();
-const shorts = (await channelPosts('quotes')).filter((p) => !isQuote(p.text));
-const wr = channels.quotes;
 const tags = [...new Set(articles.flatMap((a) => a.data.tags))].sort();
 const stageIcon = { seedling: '🌱', growing: '🌿', evergreen: '🌳' } as const;
 const byYear = Object.entries(
@@ -57,16 +53,6 @@ const byYear = Object.entries(
         </section>
       ))}
     </div>
-
-    {shorts.length > 0 && (
-      <section class="section">
-        <div class="section-head">
-          <div><span class="kicker">Short pieces</span><h2>From <em class="grad">{wr.title}</em></h2></div>
-          {channelUrl(wr) && <a href={channelUrl(wr)} class="link-arrow" target="_blank" rel="noopener"><Icon name="telegram" size={14} /> Join the channel</a>}
-        </div>
-        <div class="grid grid-3">{shorts.slice(0, 9).map((p, i) => <div class="reveal" style={`--d:${(i % 3) * 0.06}s`}><PostCard post={p} /></div>)}</div>
-      </section>
-    )}
   </div>
 </Base>
 

@@ -1,27 +1,10 @@
 import { defineCollection, z } from 'astro:content';
-import { glob, file } from 'astro/loaders';
+import { glob } from 'astro/loaders';
 
-// ── Telegram posts (written by scripts/sync-telegram.mjs) ──────────────
-const tgPost = z.object({
-  id: z.string(),            // "<channelKey>-<messageId>"
-  msgId: z.number(),
-  channel: z.string(),
-  date: z.coerce.date(),
-  text: z.string().default(''),
-  html: z.string().default(''),
-  photos: z.array(z.string()).default([]),
-  hashtags: z.array(z.string()).default([]),
-  views: z.string().optional(),
-  link: z.string().optional(),
-  sample: z.boolean().optional(),
-});
 // One YAML file per entry (src/data/<name>/<id>.yaml): easy to edit by hand or in /admin
 const yamlDir = (name: string) => glob({ pattern: '*.{yaml,yml}', base: `./src/data/${name}` });
 
-const tg = (key: string) =>
-  defineCollection({ loader: file(`src/data/telegram/${key}.json`), schema: tgPost });
-
-// ── Long-form writing (Markdown / MDX, or imported from Telegraph) ────
+// ── Long-form writing (Markdown / MDX) ─────────────────────────────
 const articles = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/articles' }),
   schema: z.object({
@@ -31,7 +14,6 @@ const articles = defineCollection({
     tags: z.array(z.string()).default([]),
     stage: z.enum(['seedling', 'growing', 'evergreen']).default('evergreen'),
     featured: z.boolean().default(false),
-    source: z.string().optional(),   // e.g. original Telegraph URL
     draft: z.boolean().default(false),
   }),
 });
@@ -63,7 +45,6 @@ const projects = defineCollection({
     year: z.number(),
     status: z.enum(['live', 'building', 'archived', 'idea']).default('live'),
     stack: z.array(z.string()).default([]),
-    tag: z.string().optional(),        // Telegram hashtag that feeds this project's dev log
     repo: z.string().optional(),
     url: z.string().optional(),
     featured: z.boolean().default(false),
@@ -131,7 +112,7 @@ const uses = defineCollection({
   }),
 });
 
-// ── Posts made on the site (in /admin), mixed into the Telegram feeds ──
+// ── Daily notes and photos (posted from /admin) ─────────────────────
 const notes = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/notes' }),
   schema: z.object({
@@ -164,14 +145,17 @@ const pages = defineCollection({
   }),
 });
 
+// ── Quotes: lines worth keeping ──────────────────────────────────────
+const quotes = defineCollection({
+  loader: yamlDir('quotes'),
+  schema: z.object({
+    text: z.string(),
+    author: z.string().default(''),
+    source: z.string().optional(),   // book, talk, etc.
+  }),
+});
+
 export const collections = {
-  notes, shots, pages,
+  notes, shots, pages, quotes,
   articles, books, projects, achievements, games, learning, timeline, uses,
-  daily: tg('daily'),
-  photos: tg('photos'),
-  dev: tg('dev'),
-  gaming: tg('gaming'),
-  edu: tg('edu'),
-  quotes: tg('quotes'),
-  library: tg('library'),
 };

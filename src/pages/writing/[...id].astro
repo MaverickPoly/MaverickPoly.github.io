@@ -3,7 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import { render } from 'astro:content';
 import { allArticles, fmtDate, readingTime } from '../../lib/content';
-import { site, channels, channelUrl } from '../../site.config';
+import { site, socials } from '../../site.config';
+const telegram = socials.find((s) => s.id === 'telegram')?.url;
 
 export async function getStaticPaths() {
   const list = await allArticles();
@@ -43,14 +44,13 @@ const stage = { seedling: '🌱 Seedling — rough, early thoughts', growing: '�
 
         <footer class="end">
           <p class="stage">{stage}</p>
-          {entry.data.source && <p><a href={entry.data.source} class="link-arrow" target="_blank" rel="noopener">Originally published on Telegraph ↗</a></p>}
           <div class="card cta">
             <div>
               <b class="display">Liked this?</b>
-              <p class="muted">I post shorter thoughts every day in {channels.daily.title}.</p>
+              <p class="muted">Tell me what you think. I read every message.</p>
             </div>
-            <a class="btn btn-primary" href={channelUrl(channels.daily) || '/daily'}>
-              <Icon name="telegram" size={16} /> Follow along
+            <a class="btn btn-primary" href={telegram ?? `mailto:${site.email}`} target="_blank" rel="noopener">
+              <Icon name={telegram ? 'telegram' : 'email'} size={16} /> Message me
             </a>
           </div>
           <nav class="pn">

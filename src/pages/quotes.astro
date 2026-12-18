@@ -1,30 +1,27 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { channels } from '../site.config';
-import { channelPosts, splitQuote, isSample, isQuote } from '../lib/content';
+import { allQuotes } from '../lib/content';
 
-const posts = (await channelPosts('quotes')).filter((p) => isQuote(p.text));
-const quotes = posts.map((p) => ({ ...splitQuote(p.text), id: p.msgId }));
-const ch = channels.quotes;
+const quotes = await allQuotes();
 ---
-<Base title="Quotes" description={ch.blurb}>
+<Base title="Quotes" description="Lines worth keeping.">
   <div class="wrap">
     <header class="page-head">
-      <span class="kicker reveal">{ch.title} · {quotes.length} lines</span>
+      <span class="kicker reveal">{quotes.length} {quotes.length === 1 ? 'line' : 'lines'}</span>
       <h1 class="reveal" style="--d:.08s">Lines worth <em class="grad">keeping</em>.</h1>
-      <p class="reveal" style="--d:.16s">Sentences I came back to more than once. They're collected in {ch.title}, and a random one shows at the bottom of every page.</p>
-      <button class="btn reveal" style="--d:.24s;margin-top:26px" data-shuffle><Icon name="sparkle" size={16} /> Show me a random one</button>
+      <p class="reveal" style="--d:.16s">Sentences I came back to more than once. A random one shows at the bottom of every page.</p>
+      {quotes.length > 1 && <button class="btn reveal" style="--d:.24s;margin-top:26px" data-shuffle><Icon name="sparkle" size={16} /> Show me a random one</button>}
     </header>
 
-    {isSample(posts) && <p class="sample-note">✦ Sample quotes. Real ones appear once the channel is public and synced.</p>}
+    {quotes.length === 0 && <p class="empty reveal">No quotes yet.</p>}
 
     <div class="qs">
       {quotes.map((q, i) => (
         <figure class="q card reveal" style={`--d:${(i % 3) * 0.06}s`} data-q>
           <blockquote class="display">{q.text}</blockquote>
-          {q.author && <figcaption>— {q.author}</figcaption>}
-          <button class="copy" data-copy={`${q.text}${q.author ? ' — ' + q.author : ''}`} aria-label="Copy quote">Copy</button>
+          {q.author && <figcaption>— {q.author}{q.source && <span class="src">, {q.source}</span>}</figcaption>}
+          <button class="copy" data-copy={`${q.text}${q.author ? ' — ' + q.author : ''}${q.source ? ', ' + q.source : ''}`} aria-label="Copy quote">Copy</button>
         </figure>
       ))}
     </div>
@@ -38,6 +35,7 @@ const ch = channels.quotes;
   blockquote { margin: 0; font-size: 1.65rem; line-height: 1.22; }
   blockquote::before { content: '“'; display: block; font-size: 3.4rem; line-height: .6; color: var(--accent); margin-bottom: 8px; }
   figcaption { margin-top: 18px; font-size: 14px; color: var(--text-2); }
+  .src { color: var(--text-3); font-style: italic; }
   .copy { position: absolute; top: 16px; right: 16px; font-size: 12px; font-family: var(--font-mono); color: var(--text-3); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); opacity: 0; transition: opacity .3s; }
   .q:hover .copy { opacity: 1; }
   .copy:hover { color: var(--text); }

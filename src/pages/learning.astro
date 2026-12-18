@@ -1,10 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import PostCard from '../components/PostCard.astro';
 import Icon from '../components/Icon.astro';
 import { getCollection } from 'astro:content';
-import { channels, channelUrl } from '../site.config';
-import { channelPosts, fmtDate } from '../lib/content';
+import { fmtDate } from '../lib/content';
 
 const items = (await getCollection('learning')).map((l) => ({ id: l.id, ...l.data }));
 const groups = [
@@ -12,13 +10,11 @@ const groups = [
   { key: 'planned', title: 'Up next' },
   { key: 'done', title: 'Completed' },
 ] as const;
-const posts = await channelPosts('edu');
-const ch = channels.edu;
 ---
-<Base title="Learning" description={ch.blurb}>
+<Base title="Learning" description="Courses, books and topics I’m working through.">
   <div class="wrap">
     <header class="page-head">
-      <span class="kicker reveal">{ch.title}</span>
+      <span class="kicker reveal">Always learning</span>
       <h1 class="reveal" style="--d:.08s">Always a <em class="grad">student</em>.</h1>
       <p class="reveal" style="--d:.16s">Courses, books and topics I'm working through. My method is simple: learn it, build something tiny with it, then explain it in my own words.</p>
     </header>
@@ -48,16 +44,6 @@ const ch = channels.edu;
         );
       })}
     </div>
-
-    {posts.length > 0 && (
-      <section class="section">
-        <div class="section-head">
-          <div><span class="kicker">Notes from the channel</span><h2>{ch.title}</h2></div>
-          {channelUrl(ch) && <a href={channelUrl(ch)} class="link-arrow" target="_blank" rel="noopener"><Icon name="telegram" size={14} /> Join the channel</a>}
-        </div>
-        <div class="grid grid-3">{posts.slice(0, 6).map((p) => <div class="reveal"><PostCard post={p} /></div>)}</div>
-      </section>
-    )}
   </div>
 </Base>
 

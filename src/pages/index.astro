@@ -5,15 +5,14 @@ import Icon from '../components/Icon.astro';
 import BookCover from '../components/BookCover.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
-import { site, socials, channels, channelUrl } from '../site.config';
-import { getNow, channelPosts, allArticles, sortedBooks, fmtDate, relative, postTitle, excerpt, readingTime } from '../lib/content';
+import { site, socials } from '../site.config';
+import { getNow, allProjects, allQuotes, dailyNotes, photoPosts, allArticles, sortedBooks, fmtDate, relative, postTitle, readingTime } from '../lib/content';
 
 const now = await getNow();
-const [daily, photos, dev, articles, books, projectsAll, learning] = await Promise.all([
-  channelPosts('daily'), channelPosts('photos'), channelPosts('dev'), allArticles(), sortedBooks(),
-  getCollection('projects'), getCollection('learning'),
+const [daily, photos, articles, books, projects, learning] = await Promise.all([
+  dailyNotes(), photoPosts(), allArticles(), sortedBooks(),
+  allProjects(), getCollection('learning'),
 ]);
-const projects = projectsAll.map((p) => ({ id: p.id, ...p.data }));
 const featured = projects.filter((p) => p.featured).slice(0, 3);
 const reading = books.find((b) => b.status === 'reading') ?? books[0];
 const readCount = books.filter((b) => b.status === 'read').length;
@@ -23,6 +22,7 @@ const latest = daily[0];
 const shelf = books.filter((b) => b.status !== 'want').slice(0, 9);
 const pics = photos.flatMap((p) => p.photos).slice(0, 10);
 const latestWriting = articles.slice(0, 4);
+const quote = (await allQuotes()).filter((q) => q.text.length < 110).sort((a, b) => a.text.length - b.text.length)[0];
 
 const stats = [
   { n: daily.length, label: 'daily notes' },
@@ -31,8 +31,8 @@ const stats = [
   { n: projects.length, label: 'projects' },
   { n: photos.length, label: 'photos' },
 ];
-const chanIcons: Record<string, string> = { daily: 'sparkle', photos: 'camera', dev: 'code', gaming: 'gamepad', edu: 'cap', quotes: 'quote', library: 'book' };
-const chanPages: Record<string, string> = { daily: '/daily', photos: '/photos', dev: '/projects', gaming: '/play', edu: '/learning', quotes: '/writing', library: '/books' };
+const telegram = socials.find((s) => s.id === 'telegram')?.url;
+const elsewhere = socials.filter((s) => s.url && s.id !== 'telegram' && s.id !== 'email');
 ---
 <Base>
   <Hero />
@@ -61,11 +61,11 @@ const chanPages: Record<string, string> = { daily: '/daily', photos: '/photos', 
 
       <div class="bento">
         <a href="/daily" class="card tile t-note reveal">
-          <span class="tlabel"><Icon name="sparkle" size={14} /> Latest in {channels.daily.title}</span>
-          {latest && <>
+          <span class="tlabel"><Icon name="sparkle" size={14} /> Latest daily note</span>
+          {latest ? <>
             <p class="note display">{postTitle(latest.text, 140)}</p>
-            <span class="faint small">{relative(latest.date)} · {latest.views} views</span>
-          </>}
+            <span class="faint small">{relative(latest.date)}</span>
+          </> : <p class="note display faint">Quiet so far. The first note is coming.</p>}
         </a>
 
         <a href="/books" class="card tile t-read reveal" style="--d:.06s">
@@ -95,10 +95,18 @@ const chanPages: Record<string, string> = { daily: '/daily', photos: '/photos', 
           )}
         </a>
 
-        <a href="/photos" class="card tile t-photo reveal" style="--d:.3s">
-          {pics[0] && <img src={pics[0]} alt="" loading="lazy" />}
-          <span class="tlabel on-img"><Icon name="camera" size={14} /> Latest photo</span>
-        </a>
+        {pics[0] ? (
+          <a href="/photos" class="card tile t-photo reveal" style="--d:.3s">
+            <img src={pics[0]} alt="" loading="lazy" />
+            <span class="tlabel on-img"><Icon name="camera" size={14} /> Latest photo</span>
+          </a>
+        ) : quote ? (
+          <a href="/quotes" class="card tile t-quote reveal" style="--d:.3s">
+            <span class="tlabel"><Icon name="quote" size={14} /> Worth keeping</span>
+            <p class="display">“{quote.text}”</p>
+            {quote.author && <span class="faint small">— {quote.author}</span>}
+          </a>
+        ) : <div class="card tile reveal" style="--d:.3s" aria-hidden="true"></div>}
 
         <div class="card tile t-social reveal" style="--d:.36s">
           <span class="tlabel"><Icon name="globe" size={14} /> Find me</span>
@@ -137,23 +145,16 @@ const chanPages: Record<string, string> = { daily: '/daily', photos: '/photos', 
   )}
 
   <!-- ── Projects ───────────────────────────────────────────── -->
-  {(featured.length > 0 || dev.length > 0) && (
+  {featured.length > 0 && (
   <section class="section">
     <div class="wrap">
       <div class="section-head reveal">
         <div><span class="kicker">Selected work</span><h2>Things I’ve <em class="grad">built</em></h2></div>
         <a href="/projects" class="link-arrow">All projects <Icon name="arrow" size={14} /></a>
       </div>
-      {featured.length > 0 && <div class="proj-grid">
+      <div class="proj-grid">
         {featured.map((p, i) => <div class="reveal" style={`--d:${i * 0.08}s`}><ProjectCard p={p} big={i === 0} /></div>)}
-      </div>}
-      {dev[0] && (
-        <a href="/projects" class="lab reveal">
-          <span class="live"><i></i> From {channels.dev.title}</span>
-          <span class="lab-text">{excerpt(dev[0].text, 130)}</span>
-          <span class="faint mono">{relative(dev[0].date)}</span>
-        </a>
-      )}
+      </div>
     </div>
   </section>
   )}
@@ -195,25 +196,20 @@ const chanPages: Record<string, string> = { daily: '/daily', photos: '/photos', 
     </section>
   )}
 
-  <!-- ── Channels ───────────────────────────────────────────── -->
+  <!-- ── Say hi ─────────────────────────────────────────────── -->
   <section class="section">
     <div class="wrap">
-      <div class="section-head reveal">
-        <div><span class="kicker">Tune in</span><h2>Seven <em class="grad">frequencies</em></h2></div>
-        <p class="muted" style="max-width:380px;margin:0">I write first on Telegram, with one channel for each side of me. Everything on this site starts as a post in one of them.</p>
-      </div>
-      <div class="chans">
-        {Object.entries(channels).map(([key, c], i) => (
-          <div class="card chan reveal" style={`--d:${i * 0.06}s`}>
-            <span class="ci"><Icon name={chanIcons[key]} size={20} /></span>
-            <b>{c.title}</b>
-            <span class="faint small">{c.blurb}</span>
-            <span class="handle">
-              <a href={chanPages[key]} class="mono">On this site →</a>
-              {channelUrl(c) && <a href={channelUrl(c)} target="_blank" rel="noopener" class="mono join"><Icon name="telegram" size={13} /> Join</a>}
-            </span>
-          </div>
-        ))}
+      <div class="card hello reveal">
+        <span class="kicker">Say hi</span>
+        <h2 class="display">Let’s <em class="grad">talk</em>.</h2>
+        <p class="muted">A question, an idea, a book I should read, or a chess game. My inbox is open.</p>
+        <div class="hello-actions">
+          {telegram && <a href={telegram} target="_blank" rel="noopener" class="btn btn-primary"><Icon name="telegram" size={16} /> Message me on Telegram</a>}
+          <a href={`mailto:${site.email}`} class="btn"><Icon name="email" size={16} /> {site.email}</a>
+        </div>
+        <div class="hello-socials">
+          {elsewhere.map((s) => <a href={s.url} target="_blank" rel="me noopener" aria-label={s.label} title={s.label}><Icon name={s.id} size={18} /></a>)}
+        </div>
       </div>
     </div>
   </section>
@@ -221,6 +217,15 @@ const chanPages: Record<string, string> = { daily: '/daily', photos: '/photos', 
 
 <style>
   .small { font-size: 13px; display: block; }
+
+  .hello { position: relative; overflow: hidden; text-align: center; padding: clamp(44px, 7vw, 84px) 24px; }
+  .hello::before { content: ''; position: absolute; inset: -40% 20% auto; height: 120%; background: radial-gradient(closest-side, rgb(var(--accent-rgb) / .18), transparent); pointer-events: none; }
+  .hello h2 { font-size: clamp(3rem, 8vw, 5.6rem); line-height: 1; margin: 14px 0 16px; }
+  .hello p { max-width: 460px; margin: 0 auto; }
+  .hello-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 30px; position: relative; }
+  .hello-socials { display: flex; gap: 6px; justify-content: center; margin-top: 26px; position: relative; }
+  .hello-socials a { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--text-3); transition: color .2s, background .2s; }
+  .hello-socials a:hover { color: var(--accent); background: rgb(var(--accent-rgb) / .1); }
 
   .signal { padding: 30px 0 10px; }
   .stats { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
@@ -247,6 +252,7 @@ const chanPages: Record<string, string> = { daily: '/daily', photos: '/photos', 
   .t-photo { padding: 0; min-height: 190px; }
   .t-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); z-index: -2; }
   .t-photo:hover img { transform: scale(1.06); }
+  .t-quote p { font-size: 1.45rem; line-height: 1.2; margin: auto 0 0; }
   .on-img { position: absolute; left: 16px; bottom: 14px; color: #fff; background: rgb(0 0 0 / .35); padding: 5px 10px; border-radius: 999px; backdrop-filter: blur(8px); }
   .t-social { grid-column: span 2; }
   .soc { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; }
@@ -268,12 +274,6 @@ const chanPages: Record<string, string> = { daily: '/daily', photos: '/photos', 
   .proj-grid { display: grid; grid-template-columns: 1.4fr 1fr; grid-template-rows: auto auto; gap: 14px; }
   .proj-grid > :first-child { grid-row: span 2; }
   .proj-grid > :first-child :global(.proj) { height: 100%; }
-  .lab { margin-top: 14px; display: flex; align-items: center; gap: 18px; padding: 16px 20px; border-radius: 14px; border: 1px dashed var(--border-strong); font-size: 14.5px; transition: border-color .3s; }
-  .lab:hover { border-color: rgb(var(--accent-rgb) / .5); }
-  .lab-text { flex: 1; color: var(--text-2); }
-  .live { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--accent-2); white-space: nowrap; }
-  .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); animation: blink 1.6s infinite; }
-  @keyframes blink { 50% { opacity: .25; } }
 
   .shelf { display: grid; grid-template-columns: repeat(9, 1fr); gap: 16px; align-items: end; padding: 0 10px; perspective: 1200px; }
   .sb { transition: transform .6s var(--ease); transform: rotateY(-14deg); transform-origin: left; }
@@ -289,17 +289,6 @@ const chanPages: Record<string, string> = { daily: '/daily', photos: '/photos', 
   .track a:hover img { transform: scale(1.05); filter: saturate(1.15); }
   @keyframes slide { to { transform: translateX(-50%); } }
 
-  .chans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  .chans > :first-child { grid-column: span 2; }
-  .chans > :first-child b { font-size: 2.4rem; }
-  .chan { padding: 24px; display: flex; flex-direction: column; gap: 6px; min-height: 190px; }
-  .chan b { font-family: var(--font-display); font-size: 1.8rem; font-weight: 400; margin-top: 14px; }
-  .ci { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: var(--accent); background: rgb(var(--accent-rgb) / .1); border: 1px solid rgb(var(--accent-rgb) / .2); }
-  .handle { margin-top: auto; padding-top: 12px; font-size: 12px; color: var(--text-3); }
-  .handle { display: flex; justify-content: space-between; gap: 10px; }
-  .handle a { transition: color .2s; position: relative; z-index: 2; }
-  .handle a:hover { color: var(--accent); }
-  .join { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); }
 
   @media (max-width: 960px) {
     .bento { grid-template-columns: 1fr 1fr; }
@@ -307,7 +296,6 @@ const chanPages: Record<string, string> = { daily: '/daily', photos: '/photos', 
     .t-note { grid-row: auto; min-height: 260px; }
     .proj-grid { grid-template-columns: 1fr; }
     .proj-grid > :first-child { grid-row: auto; }
-    .chans { grid-template-columns: 1fr 1fr; }
     .shelf { grid-template-columns: repeat(5, 1fr); }
     .shelf .sb:nth-child(n+6) { display: none; }
     .stats { grid-template-columns: repeat(3, 1fr); }
@@ -318,12 +306,10 @@ const chanPages: Record<string, string> = { daily: '/daily', photos: '/photos', 
     .bento { grid-template-columns: 1fr; }
     .t-note, .t-read, .t-social { grid-column: auto; }
     .t-photo { min-height: 260px; }
-    .chans { grid-template-columns: 1fr; }
     .row { grid-template-columns: 1fr 24px; gap: 6px 12px; }
     .n { display: none; }
     .m { grid-row: 2; }
     .arr { grid-row: 1 / span 2; grid-column: 2; }
-    .lab { flex-direction: column; align-items: flex-start; gap: 6px; }
   }
 </style>
 

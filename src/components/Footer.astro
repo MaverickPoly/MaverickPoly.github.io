@@ -1,21 +1,21 @@
 ---
-import { site, socials, channels, channelUrl } from '../site.config';
-import { channelPosts, splitQuote, isQuote } from '../lib/content';
+import { site, socials } from '../site.config';
+import { allQuotes } from '../lib/content';
 import Icon from './Icon.astro';
 
-const quotes = (await channelPosts('quotes')).filter((q) => isQuote(q.text)).map((q) => splitQuote(q.text)).filter((q) => q.text.length < 220);
+const quotes = (await allQuotes()).filter((q) => q.text.length < 220).map(({ text, author }) => ({ text, author }));
 const year = new Date().getFullYear();
-const tgLinks = Object.entries(channels).map(([key, c]) => ({
-  key, title: c.title, url: channelUrl(c) || null,
-}));
+const telegram = socials.find((s) => s.id === 'telegram')?.url;
 ---
 <footer class="ftr">
   <div class="wrap">
-    <div class="quote" data-quotes={JSON.stringify(quotes)}>
-      <span class="kicker">Lines worth keeping</span>
-      <blockquote class="display"><span data-q-text>{quotes[0]?.text}</span></blockquote>
-      <cite data-q-author>{quotes[0]?.author}</cite>
-    </div>
+    {quotes.length > 0 && (
+      <div class="quote" data-quotes={JSON.stringify(quotes)}>
+        <a href="/quotes" class="kicker">Lines worth keeping</a>
+        <blockquote class="display"><span data-q-text>{quotes[0].text}</span></blockquote>
+        <cite data-q-author>{quotes[0].author}</cite>
+      </div>
+    )}
 
     <hr class="divider" />
 
@@ -31,10 +31,10 @@ const tgLinks = Object.entries(channels).map(([key, c]) => ({
         </div>
       </div>
       <div class="col">
-        <h4>Channels</h4>
-        {tgLinks.map((c) => c.url
-          ? <a href={c.url} target="_blank" rel="noopener">{c.title}</a>
-          : <span class="faint">{c.title}</span>)}
+        <h4>Say hi</h4>
+        {telegram && <a href={telegram} target="_blank" rel="noopener">Telegram · @{telegram.split('/').pop()}</a>}
+        <a href={`mailto:${site.email}`}>Email</a>
+        <a href="/links">All my links</a>
       </div>
       <div class="col">
         <h4>Explore</h4>

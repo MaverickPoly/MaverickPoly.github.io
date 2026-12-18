@@ -6,18 +6,13 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
-    "preview": "astro preview",
-    "sync": "node --env-file-if-exists=.env scripts/sync-telegram.mjs && node --env-file-if-exists=.env scripts/sync-bot.mjs",
-    "sync:public": "node scripts/sync-telegram.mjs",
-    "sync:bot": "node --env-file-if-exists=.env scripts/sync-bot.mjs",
-    "tg:import": "node scripts/import-export.mjs"
+    "preview": "astro preview"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.14",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "astro": "^5.18.2",
-    "node-html-parser": "^9.0.22",
     "pagefind": "^1.6.0",
     "simple-icons": "^13.21.0"
   }

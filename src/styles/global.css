@@ -238,10 +238,6 @@ a.card:hover { transform: translateY(-3px); }
 .stars { color: var(--accent-2); letter-spacing: 2px; font-size: 13px; }
 .stars .off { color: var(--text-3); opacity: 0.5; }
 .empty { padding: 60px 24px; text-align: center; color: var(--text-3); border: 1px dashed var(--border-strong); border-radius: var(--radius); }
-.sample-note {
-  display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--accent-2);
-  padding: 8px 14px; border-radius: 10px; border: 1px dashed rgb(var(--accent-2-rgb) / 0.4); margin-bottom: 24px;
-}
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {

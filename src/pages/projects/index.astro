@@ -1,23 +1,18 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
-import PostCard from '../../components/PostCard.astro';
 import Icon from '../../components/Icon.astro';
-import { getCollection } from 'astro:content';
-import { channels, channelUrl } from '../../site.config';
-import { channelPosts, isSample } from '../../lib/content';
+import { allProjects } from '../../lib/content';
 
-const projects = (await getCollection('projects')).map((p) => ({ id: p.id, ...p.data })).sort((a, b) => Number(b.featured) - Number(a.featured) || b.year - a.year);
-const dev = await channelPosts('dev');
+const projects = (await allProjects()).sort((a, b) => Number(b.featured) - Number(a.featured) || b.year - a.year);
 const statuses = ['live', 'building', 'idea', 'archived'].filter((s) => projects.some((p) => p.status === s));
-const ch = channels.dev;
 ---
 <Base title="Projects" description="Things I've built and am building.">
   <div class="wrap">
     <header class="page-head">
       <span class="kicker reveal">Projects · {projects.length} and counting</span>
       <h1 class="reveal" style="--d:.08s">Things I <em class="grad">build</em>.</h1>
-      <p class="reveal" style="--d:.16s">Apps, bots, tools and experiments. Each project has a live dev log, pulled from my Telegram channel {ch.title}.</p>
+      <p class="reveal" style="--d:.16s">Apps, bots, tools and experiments.</p>
     </header>
 
     <div class="filters reveal" data-filters="#projects">
@@ -25,19 +20,9 @@ const ch = channels.dev;
       {statuses.map((s) => <button class="filter" data-filter={s} aria-pressed="false">{s[0].toUpperCase() + s.slice(1)}</button>)}
     </div>
 
+    {projects.length === 0 && <p class="empty reveal">No projects here yet. Something is being built.</p>}
     <div id="projects" class="grid grid-2">
       {projects.map((p, i) => <div class="reveal" style={`--d:${(i % 2) * 0.08}s`} data-tags={p.status}><ProjectCard p={p} /></div>)}
     </div>
-
-    <section class="section lab">
-      <div class="section-head">
-        <div><span class="kicker">Live from the workshop</span><h2>{ch.title}</h2></div>
-        {channelUrl(ch) && <a href={channelUrl(ch)} class="link-arrow" target="_blank" rel="noopener"><Icon name="telegram" size={14} /> Join {ch.title}</a>}
-      </div>
-      {isSample(dev) && <p class="sample-note">✦ Sample posts. Real ones appear once the channel is public and synced.</p>}
-      <div class="grid grid-3">
-        {dev.slice(0, 6).map((p, i) => <div class="reveal" style={`--d:${(i % 3) * 0.07}s`}><PostCard post={p} /></div>)}
-      </div>
-    </section>
   </div>
 </Base>

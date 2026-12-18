@@ -1,11 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { site, socials, channels, channelUrl } from '../site.config';
-const chanIcons: Record<string, string> = { daily: 'sparkle', photos: 'camera', dev: 'code', gaming: 'gamepad', edu: 'cap', quotes: 'quote', library: 'book' };
+import { site, socials } from '../site.config';
 const items = [
-  ...Object.entries(channels).filter(([, c]) => channelUrl(c)).map(([k, c]) => ({ icon: chanIcons[k], label: c.title, sub: c.blurb, url: channelUrl(c) })),
-  ...socials.filter((s) => s.url).map((s) => ({ icon: s.id, label: s.label, sub: s.url.replace(/^(https?:\/\/(www\.)?|mailto:)/, ''), url: s.url })),
+  ...socials.filter((s) => s.url).map((s) => ({ icon: s.id, label: s.label, sub: s.id === 'telegram' ? `@${s.url.split('/').pop()} · message me` : s.url.replace(/^(https?:\/\/(www\.)?|mailto:)/, ''), url: s.url })),
 ];
 ---
 <Base title="Links" description={`Every place to find ${site.fullName}.`}>

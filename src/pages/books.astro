@@ -2,14 +2,10 @@
 import Base from '../layouts/Base.astro';
 import BookCover from '../components/BookCover.astro';
 import Rating from '../components/Rating.astro';
-import PostCard from '../components/PostCard.astro';
 import Icon from '../components/Icon.astro';
-import { channels, channelUrl } from '../site.config';
-import { sortedBooks, fmtDate, channelPosts } from '../lib/content';
+import { sortedBooks, fmtDate } from '../lib/content';
 
 const books = await sortedBooks();
-const libPosts = await channelPosts('library');
-const lib = channels.library;
 const read = books.filter((b) => b.status === 'read');
 const reading = books.filter((b) => b.status === 'reading');
 const pages = read.reduce((s, b) => s + (b.pages ?? 0), 0);
@@ -62,6 +58,7 @@ const tags = [...new Set(books.flatMap((b) => b.tags))].sort();
       {tags.map((t) => <button class="filter" data-filter={t} aria-pressed="false">{t}</button>)}
     </div>
 
+    {books.length === 0 && <p class="empty reveal">The shelf is empty for now. Books are on their way.</p>}
     <div id="shelf" class="shelf">
       {books.map((b, i) => (
         <button class="bk reveal" id={b.id} style={`--d:${(i % 6) * 0.05}s`} data-tags={[b.status, ...b.tags].join(' ')} data-book={b.id}>
@@ -72,16 +69,6 @@ const tags = [...new Set(books.flatMap((b) => b.tags))].sort();
         </button>
       ))}
     </div>
-
-    {libPosts.length > 0 && (
-      <section class="section">
-        <div class="section-head">
-          <div><span class="kicker">Books & papers</span><h2>From <em class="grad">{lib.title}</em></h2></div>
-          {channelUrl(lib) && <a href={channelUrl(lib)} class="link-arrow" target="_blank" rel="noopener"><Icon name="telegram" size={14} /> Join the channel</a>}
-        </div>
-        <div class="grid grid-3">{libPosts.slice(0, 6).map((p, i) => <div class="reveal" style={`--d:${(i % 3) * 0.06}s`}><PostCard post={p} /></div>)}</div>
-      </section>
-    )}
   </div>
 
   <dialog class="bd" data-book-dialog>

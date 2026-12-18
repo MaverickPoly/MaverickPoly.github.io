@@ -1,17 +1,15 @@
-# Every 6 hours: pull new posts from Telegram → commit them → build → deploy to GitHub Pages.
-# Private channels are read by your bot: add its token as the repo secret TELEGRAM_BOT_TOKEN.
-# Also runs on every push to main, and on demand from the Actions tab.
-name: Sync & deploy
+# Builds the site and deploys it to GitHub Pages.
+# Runs on every push to main (including every save from the admin panel),
+# and on demand from the Actions tab.
+name: Deploy
 
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '17 */6 * * *'   # every 6 hours (Telegram keeps bot updates for 24h)
   workflow_dispatch:
 
 permissions:
-  contents: write            # to commit synced posts back to the repo
+  contents: read
   pages: write
   id-token: write
 
@@ -29,19 +27,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-
-      - name: Sync Telegram channels
-        run: npm run sync
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-
-      - name: Save new posts to the repo
-        run: |
-          git config user.name  "telegram-sync[bot]"
-          git config user.email "telegram-sync[bot]@users.noreply.github.com"
-          git add src/data/telegram public/tg src/content/articles
-          git diff --cached --quiet || (git commit -m "sync: new Telegram posts" && git pull --rebase origin main && git push)
-
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

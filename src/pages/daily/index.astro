@@ -1,10 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
-import { channels, channelUrl } from '../../site.config';
-import { channelPosts, fmtDate, isSample } from '../../lib/content';
+import { dailyNotes, fmtDate } from '../../lib/content';
 
-const posts = await channelPosts('daily');
+const posts = await dailyNotes();
 const tagCount = posts.flatMap((p) => p.hashtags).reduce<Record<string, number>>((a, t) => ((a[t] = (a[t] || 0) + 1), a), {});
 const tags = Object.entries(tagCount).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([t]) => t);
 const months = Object.entries(
@@ -12,27 +11,21 @@ const months = Object.entries(
     const k = fmtDate(p.date, { month: 'long', year: 'numeric' }); (acc[k] ||= []).push(p); return acc;
   }, {}),
 );
-const ch = channels.daily;
 ---
-<Base title={ch.title} description={ch.blurb}>
+<Base title="Daily" description="Everyday life, one note at a time.">
   <div class="wrap">
     <header class="page-head">
       <span class="kicker reveal">{posts.length} {posts.length === 1 ? 'note' : 'notes'}</span>
-      <h1 class="reveal" style="--d:.08s">{ch.title.split(' ')[0]} <em class="grad">{ch.title.split(' ').slice(1).join(' ') || 'Daily'}</em></h1>
-      <p class="reveal" style="--d:.16s">{ch.blurb} Written on Telegram or right here, kept forever and easy to search.</p>
-      {channelUrl(ch) && (
-        <a class="btn btn-primary reveal" style="--d:.24s;margin-top:28px" href={channelUrl(ch)} target="_blank" rel="noopener">
-          <Icon name="telegram" size={16} /> Join on Telegram
-        </a>
-      )}
+      <h1 class="reveal" style="--d:.08s">Altair <em class="grad">Daily</em></h1>
+      <p class="reveal" style="--d:.16s">Everyday life, one note at a time. Short, unpolished, kept forever and easy to search.</p>
     </header>
 
-    {isSample(posts) && <p class="sample-note">✦ Sample posts. Real posts appear once the channel is public and synced.</p>}
+    {posts.length === 0 && <p class="empty reveal">No notes yet. The first one is on its way.</p>}
 
-    <div class="filters" data-filters="#feed">
+    {tags.length > 0 && <div class="filters" data-filters="#feed">
       <button class="filter" data-filter="all" aria-pressed="true">Everything</button>
       {tags.map((t) => <button class="filter" data-filter={t} aria-pressed="false">#{t}</button>)}
-    </div>
+    </div>}
 
     <div id="feed" class="feed">
       {months.map(([month, list]) => (
@@ -46,7 +39,7 @@ const ch = channels.daily;
                 <div class="card ec">
                   {p.photos[0] && <img src={p.photos[0]} alt="" loading="lazy" />}
                   <div class="post-body" set:html={p.html} />
-                  <div class="foot mono"><span><Icon name="eye" size={13} /> {p.views ?? '—'}</span><span>Open →</span></div>
+                  <div class="foot mono"><span>{p.photos.length > 1 ? `${p.photos.length} photos` : ''}</span><span>Open →</span></div>
                 </div>
               </a>
             ))}
