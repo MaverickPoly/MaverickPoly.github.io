@@ -1,0 +1,16 @@
+title: Shade Tashkent
+summary: How to fight heat in Tashkent
+description: Find where Tashkent overheats and what will cool it fastest. Helps Tashkent's district administrations decide where to cool first, using Landsat 8/9 surface temperature and an explainable AI model, verified by spatial cross-validation and an unseen 2023 scene.
+year: 2026
+status: live
+stack:
+  - React
+  - OpenStreetMap
+  - Langsat
+url: https://shade-tashkent.vercel.app/
+repo: https://github.com/AltaireDev/ShadeTashkent
+highlights:
+  - smart-city
+  - climate
+featured: true
+accent: '#2ec27e'
