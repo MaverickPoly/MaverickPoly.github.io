@@ -21,6 +21,22 @@ display_url: https://maverickpoly.github.io
 media_folder: public/uploads
 public_folder: /uploads
 
+# Uploaded photos are shrunk in the browser before they're saved:
+# JPEG/PNG → WebP, at most 2000 px on the longest side, quality 82.
+# A 6 MB phone photo usually ends up around 300–500 KB.
+media_libraries:
+  default:
+    config:
+      slugify_filename: true      # "IMG 2041 (1).JPG" → "img-2041-1.webp"
+      transformations:
+        raster_image:
+          format: webp
+          quality: 82
+          width: 2000
+          height: 2000
+        svg:
+          optimize: true
+
 output:
   omit_empty_optional_fields: true
 
