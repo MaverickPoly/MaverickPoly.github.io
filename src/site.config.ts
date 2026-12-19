@@ -23,8 +23,8 @@ export const site = {
 // Social links. Leave a url empty ('') to hide it.
 export const socials = [
   { id: 'telegram', label: 'Telegram', url: 'https://t.me/realahmadjon' },
-  { id: 'pictures', label: 'Pictures', url: 'https://t.me/+HD00GMAcvN9kMjli' },
-  { id: 'personal', label: 'Personal Blog', url: 'https://t.me/+-Vhw44mKvIphNTJi' },
+  { id: 'camera', label: 'Pictures', url: 'https://t.me/+HD00GMAcvN9kMjli' },
+  { id: 'quote', label: 'Personal Blog', url: 'https://t.me/+-Vhw44mKvIphNTJi' },
   { id: 'github', label: 'GitHub', url: 'https://github.com/MaverickPoly' },
   { id: 'youtube', label: 'YouTube', url: 'https://www.youtube.com/@AltaireDev' },
   { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/axmadjon-axmedov-41a24a397/' },
