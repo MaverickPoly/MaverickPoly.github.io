@@ -1,27 +1,27 @@
 ---
-reading: The Pragmatic Programmer
+reading: The Meditations by Marcus Aurelius
 building: This website
-playing: Chess
-learning: Rust & systems programming
+playing: Brawl Stars
+learning: Calculus & Physics
 updated: 2026-12-18
 ---
 
 ## Building
 
-This website, piece by piece. Every change gets a note in Altair Lab.
+This website, piece by piece. Every change gets a note in Altair Lab. Gradually adding some content and making small improvements.
 
 ## Reading
 
-*The Pragmatic Programmer*, slowly, with a pencil.
+The Meditations - a diary of Roman emperor Marcus Aurelius
 
 ## Learning
 
-Rust and systems programming. The goal is to build one small real tool with it by spring.
+Calculus and Physics. 
 
 ## Playing
 
-Chess, mostly. Trying to stop hanging my queen.
+Brawl Stars. Pushing Surge to Prestige 3.
 
 ## Not doing
 
-Doom-scrolling, and saying yes to everything. Both are going well.
+Doom-scrolling and saying yes to everything. Both are going well.
